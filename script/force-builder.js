@@ -1448,6 +1448,80 @@ function printForce() {
     window.print();
 }
 
+function buildMarkdown() {
+    let md = "";
+
+    const forceName = $("#force-name-box").val();
+    if (forceName.trim() != "") {
+        md += `## ${forceName}` + "\n";
+    } else {
+        md += "## BattleTech Force\n";
+    }
+
+    let totalAdjBV = 0;
+
+    const forceEra = $("#force-era").find(":selected").text();
+    const forceFaction = $("#force-faction").find(":selected").text();
+
+    md += `**Era:** ${forceEra}` + "\n";
+    md += `**Faction:** ${forceFaction}` + "\n";
+
+    force.forEach((unit) => {
+        let unitName = getUnitFullName(unit);
+
+        let unitSkills = `${unit.gunnery}/${unit.piloting}`;
+
+        if (unit.unitProps.unitType.startsWith("CV")) {
+            unitType = "Vehicle";
+        } else if (unit.unitProps.unitType.startsWith("BA")) {
+            unitType = "Battle Armor";
+        } else if (unit.unitProps.unitType.startsWith("PM")) {
+            unitType = "ProtoMech";
+            unitSkills = `${unit.gunnery}`;
+        } else if (unit.unitProps.unitType.startsWith("CI")) {
+            unitType = "Infantry";
+            if (unit.unitProps.specials.includes("no-anti-mech")) {
+                unitSkills = `${unit.gunnery}`;
+            }
+        }
+
+        if (unit.crew2 != undefined) {
+            if (unit.gunnery != unit.gunnery2 || unit.piloting != unit.piloting2) {
+                unitSkills = "*";
+            }
+        }
+        if (unit.crew3 != undefined) {
+            if (unit.gunnery != unit.gunnery3 || unit.piloting != unit.piloting3) {
+                unitSkills = "*";
+            }
+        }
+
+        md += `- ${unitName} (${unitSkills}) ${unit.adjustedBV.toLocaleString("en-us")} BV` + "\n";
+
+        totalAdjBV += unit.adjustedBV;
+    });
+
+    md += `**Total:** ${totalAdjBV.toLocaleString("en-us")} BV` + "\n";
+
+    return md;
+}
+
+function copyForce() {
+    const md = buildMarkdown();
+    navigator.clipboard.writeText(md);
+    const button = document.getElementById("copy-md-button");
+    const originalText = button.innerText;
+    const originalWidth = button.offsetWidth;
+    button.innerText = "Copied!";
+    button.disabled = true;
+    button.style.width = originalWidth + "px";
+    window.setTimeout(() => {
+        button.innerText = originalText;
+        button.disabled = false;
+        button.style.width = "";
+    }, 2000);
+}
+
 function updateC3Eligibility() {
     let c3mAvailable = c3mUnits.find((x) => !x.linked) != undefined;
 
