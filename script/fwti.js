@@ -24,6 +24,16 @@ function initializeSiteNav() {
     }
     siteNav.appendChild(forceBuilderNav);
 
+    const battlefieldSupportNav = document.createElement("a");
+    battlefieldSupportNav.innerText = "Battlefield Support";
+    if (currentPage == "battlefield-support") {
+        battlefieldSupportNav.className = "current";
+        battlefieldSupportNav.href = "#";
+    } else {
+        battlefieldSupportNav.href = "/battlefield-support.html";
+    }
+    siteNav.appendChild(battlefieldSupportNav);
+
     const firingArcsNav = document.createElement("a");
     firingArcsNav.innerText = "Firing Arcs";
     if (currentPage == "firing-arcs") {
