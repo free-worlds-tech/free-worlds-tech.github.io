@@ -5,11 +5,12 @@
     --sans-font: sans-serif;
     --mono-font: monospace;
 
-    --standard-border-rdius: 5px;
+    --standard-border-radius: 5px;
 
     --bg: light-dark(#ffffff, #212121);
     --overlay-bg: light-dark(rgba(129, 30, 187, 0.2), rgba(71,31,95,0.2));
     --text: light-dark(#212121, #dcdcdc);
+    --text-light: light-dark(#585858, #ababab);
     --accent: light-dark(#471F5F, #471F5F);
 }
 
@@ -28,10 +29,53 @@ body {
 header {
     background-color: var(--overlay-bg);
     border-bottom: 1px solid var(--accent);
+    padding: 0 4rem;
 }
 
 header > h1 {
     margin-top: 0;
+}
+
+header > .logo {
+    display: none;
+}
+
+footer {
+    margin-top: 4rem;
+    color: var(--text-light);
+    border-top: 1px solid var(--accent);
+    padding: 0 4rem;
+}
+
+main {
+    padding: 0 4rem;
+}
+
+main.narrow {
+    display: grid;
+    grid-template-columns: 1fr min(45rem, 90%) 1fr;
+    padding: 0;
+}
+
+main.narrow > * {
+    grid-column: 2;
+}
+
+nav > a {
+    margin: 0 1rem 1rem 0;
+    padding: 8px;
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    border-radius: var(--standard-border-radius);
+    display: inline-block;
+
+    &:hover {
+        background-color: var(--overlay-bg);
+    }
+
+    &.current {
+        background-color: var(--overlay-bg);
+    }
 }
 
 a,
@@ -41,4 +85,28 @@ a:visited {
 
 a:hover {
   text-decoration: none;
+}
+
+blockquote {
+  margin-inline-start: 2rem;
+  margin-inline-end: 0;
+  margin-block: 2rem;
+  padding: 0.4rem 0.8rem;
+  border-inline-start: 0.35rem solid var(--accent);
+  color: var(--text-light);
+  font-style: italic;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--standard-border-radius);
+}
+
+figure {
+    margin: 1rem;
+}
+
+figcaption {
+    color: var(--text-light);
 }
