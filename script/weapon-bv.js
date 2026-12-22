@@ -194,7 +194,7 @@ function calculateAtRange(weaponOrMode, range, options) {
         effectiveDamage += weaponOrMode.bonusDamageToNonMechs;
     }
 
-    if (options.reduceBVForJamRate && weaponOrMode.rapidFire) {
+    if (options.reduceBVForJamRate && weaponOrMode.canJam) {
         if (weaponOrMode.shots) {
             const jamsOn = 1 + Math.floor((weaponOrMode.shots) / 2);
             const attacksWithoutJams = rollAbove(jamsOn + 1);
@@ -208,6 +208,8 @@ function calculateAtRange(weaponOrMode, range, options) {
         if (weaponOrMode.damageCluster) {
             if (weaponOrMode.damageCluster >= 12) {
                 bvForRange = bvForRange * 1.2;
+            } else if (weaponOrMode.damageCluster >= 10 && options.increaseHeadBreacherBV) {
+                bvForRange = bvForRange * 1.05;
             }
         } else {
             bvForRange = bvForRange * 1.2;
