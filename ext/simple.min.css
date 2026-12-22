@@ -12,6 +12,13 @@
     --text: light-dark(#212121, #dcdcdc);
     --text-light: light-dark(#585858, #ababab);
     --accent: light-dark(#471F5F, #471F5F);
+    --accent-hover: light-dark(#702999, #702999);
+    --accent-text: light-dark(#dcdcdc, #dcdcdc);
+    --disabled: light-dark(#585858, #ababab);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
 }
 
 html {
@@ -61,6 +68,72 @@ main.narrow > * {
     grid-column: 2;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--sans-font);
+    margin-top: 2rem;
+    margin-bottom: 0;
+}
+
+h1 {
+    font-size: 1.75rem;
+    font-weight: bold;
+}
+
+h2 {
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+h1 + h2 {
+    margin-top: 0;
+}
+
+h3 {
+    font-size: 1.45rem;
+    font-weight: bold;
+}
+
+h2 + h3 {
+    margin-top: 0;
+}
+
+h4 {
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+h3 + h4 {
+    margin-top: 0;
+}
+
+h5 {
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+h4 + h5 {
+    margin-top: 0;
+}
+
+h6 {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+h5 + h6 {
+    margin-top: 0;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
 nav > a {
     margin: 0 1rem 1rem 0;
     padding: 8px;
@@ -87,6 +160,44 @@ a:hover {
   text-decoration: none;
 }
 
+button {
+    border: 1px solid var(--accent);
+    background-color: var(--accent);
+    border-radius: var(--standard-border-radius);
+    color: var(--accent-text);
+    font-size: inherit;
+    font-family: inherit;
+    box-shadow: none;
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+
+    &:enabled:hover {
+        background-color: var(--accent-hover);
+        cursor: pointer;
+    }
+
+    &[disabled] {
+        background-color: var(--disabled);
+        border-color: var(--disabled);
+        cursor: not-allowed;
+    }
+}
+
+button.secondary {
+    background-color: transparent;
+    color: var(--text);
+
+    &:enabled:hover {
+        background-color: var(--overlay-bg);
+    }
+
+    &[disabled] {
+        background-color: transparent;
+    }
+}
+
 blockquote {
   margin-inline-start: 2rem;
   margin-inline-end: 0;
@@ -109,4 +220,79 @@ figure {
 
 figcaption {
     color: var(--text-light);
+}
+
+details {
+    background-color: var(--overlay-bg);
+    border: 1px solid var(--accent);
+    border-radius: var(--standard-border-radius);
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+label {
+    display: block;
+}
+
+select {
+    appearance: none;
+    color: var(--text);
+    background-color: var(--bg);
+    border: 1px solid var(--accent);
+    font-size: inherit;
+    font-family: inherit;
+    display: inline-block;
+    max-width: 100%;
+    border-radius: var(--standard-border-radius);
+    box-shadow: none;
+
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+input {
+    appearance: none;
+    font-size: inherit;
+    font-family: inherit;
+    display: inline-block;
+    max-width: 100%;
+    color: var(--text);
+    background-color: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: var(--standard-border-radius);
+    box-shadow: none;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+input[type="checkbox"] {
+    vertical-align: middle;
+    position: relative;
+    width: min-content;
+
+    &:checked {
+        background-color: var(--accent);
+    }
+}
+
+textarea {
+    font-size: inherit;
+    font-family: inherit;
+    border-radius: var(--standard-border-radius);
+    display:inline-block;
+    max-width: 100%;
+    color: var(--text);
+    background-color: var(--bg);
+    border: 1px solid var(--accent);
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+
+    &:not([cols]) {
+        width: 100%;
+    }
 }
