@@ -5,8 +5,6 @@
     border-radius: 4px;
     max-width: 450px;
     margin: 0 auto 3rem auto;
-    position: sticky;
-    top: 0;
     background-color: var(--bg);
 }
 
@@ -53,4 +51,9 @@
 
 .strike-card .asset-only {
     display: none;
+}
+
+.search-results {
+    overflow-y: scroll;
+    height: 400px;
 }

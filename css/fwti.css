@@ -1,24 +1,3 @@
-.logo {
-    max-width: 20%;
-    display: none;
-}
-
-body > header {
-    padding: 0 0.5rem 0 0.5rem;
-}
-
-body > header > h1 {
-    font-size: 1.5rem;
-}
-
-h1, h2, h3, h4, h5, h6 {
-    margin-bottom: 0.1rem;
-}
-
-p {
-    margin: 1rem 0;
-}
-
 select.network {
     width: 100%;
 }
@@ -47,7 +26,7 @@ button.network {
 }
 
 .search-results-list li:nth-child(even) {
-    background-color: var(--accent-bg);
+    background-color: var(--overlay-bg);
 }
 
 .search-results-list button {
@@ -158,7 +137,7 @@ button.network {
 }
 
 .force-list > li:nth-child(even) {
-    background-color: var(--accent-bg);
+    background-color: var(--overlay-bg);
 }
 
 .force-list > li:nth-child(odd) > details {
@@ -166,8 +145,8 @@ button.network {
 }
 
 .force-totals {
-    background-color: var(--accent-bg);
-    border: 1px solid var(--border);
+    background-color: var(--overlay-bg);
+    border: 1px solid var(--accent);
     border-radius: var(--standard-border-radius);
     margin-bottom: 1rem;
     padding: 0.3rem;
@@ -204,15 +183,11 @@ button.network {
 }
 
 .tab-row .tab-header {
-    background: var(--accent-bg);
+    background: var(--overlay-bg);
     color: var(--text-light);
-    /* border-style: solid solid none solid;
-    border-radius: var(--standard-border-radius) var(--standard-border-radius) 0 0; */
-    /* font-size: 2rem;
-    margin-top: 3rem; */
     margin-bottom: 0;
-    border-width: 2px;
-    border-color: var(--border);
+    border-width: 1px;
+    border-color: var(--accent);
     border-style: solid solid none solid;
     border-radius: var(--standard-border-radius) var(--standard-border-radius) 0 0;
 }
@@ -226,11 +201,11 @@ button.network {
 .tab-row .tab-header:hover {
     background: var(--accent-hover);
     color: var(--accent-text);
-    border-color: var(--border);
+    border-color: var(--accent);
 }
 
 .tab {
-    border: 2px solid var(--border);
+    border: 1px solid var(--accent);
     border-radius: 0 0 var(--standard-border-radius) var(--standard-border-radius);
     padding: 0.5rem;
     margin: 0;
@@ -257,5 +232,5 @@ button.network {
 .list-header {
     width: 100%;
     border-bottom: 2px solid;
-    border-color: var(--border);
+    border-color: var(--accent);
 }

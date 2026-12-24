@@ -21,7 +21,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-<link rel="stylesheet" href="ext/simple.min.css">
+<link rel="stylesheet" href="css/core.css">
 <link rel="stylesheet" href="css/fwti.css">
 <link rel="stylesheet" href="css/print.css">
 
@@ -36,180 +36,181 @@
         <h1>Free Worlds Technical Institute</h1>
         <nav id="site-nav" data-current="force-builder"></nav>
     </header>
+    <main class="narrow">
+        <div id="notification-bar" class="no-print">
+            Testing...
+        </div>
 
-    <div id="notification-bar" class="no-print">
-        Testing...
-    </div>
-
-    <h2 class="no-print" id="page-title">Force Builder</h2>
-    <details class="no-print">
-        <summary>Release Notes - 28 October 2026</summary>
-        Changes:
-        <ul>
-            <li>C<sup>3</sup>i network BV cost calculations were fixed.</li>
-            <li>My first step towards eventual BSP support can be previewed at <a href="battlefield-support.html">Battlefield Support</a>.</li>
-        </ul>
-        If you notice a bug or have feedback, feel free to open an issue 
-        <a href="https://github.com/free-worlds-tech/free-worlds-tech.github.io/issues">here</a>.
-    </details>
-    <h3 id="force-name" class="no-print">BattleTech Force</h3>
-    <div class="no-print">
-        <button id="clear-units-button" class="lazy" title="Remove all units from force" type="reset" onclick="clearUnits()" disabled="disabled">Clear Force List</button>
-        <button id="print-button" class="lazy" title="Print force" type="button" onclick="printForce()">Print Force List</button>
-        <button id="copy-md-button" class="lazy" title="Copy force" type="button" onclick="copyForce()">Copy Force List</button>
-    </div>
-    <div class="tab-row no-print">
-        <button id="tab-header-force" title="Force Details" class="tab-header" type="button" onclick="switchToForceTab()">Force</button>
-        <button id="tab-header-search" title="Search Units" class="tab-header" type="button" onclick="switchToSearchTab()">Search</button>
-        <button id="tab-header-availability" title="Check Availability" class="tab-header" type="button" onclick="switchToAvailabilityTab()">Availability</button>
-    </div>
-    <div id="tab-force-details" class="tab no-print">
-        <h4>Force Details</h4>
-        <div>
-            <label>Name:</label>
-            <input id="force-name-box" class="lazy full-width" type="text" placeholder="BattleTech Force" disabled="disabled" onchange="updateForceName()"/>
-            <label>Era:</label>
-            <select title="Era" id="force-era" class="lazy era-select full-width" onchange="updateForceEra()">
-            </select>
-            <label>Faction:</label>
-            <select title="Faction" id="force-faction" class="lazy faction-select full-width" onchange="updateForceFaction()">
-            </select>
-            <label>Default Experience:</label>
-            <select title="Default Experience" id="force-experience" class="lazy full-width">
-                <option value="green">Green (5/6)</option>
-                <option value="random-green">Green (Randomized)</option>
-                <option value="regular" selected="selected">Regular (4/5)</option>
-                <option value="random-regular">Regular (Randomized)</option>
-                <option value="veteran">Veteran (3/4)</option>
-                <option value="random-veteran">Veteran (Randomized)</option>
-                <option value="elite">Elite (2/3)</option>
-                <option value="random-elite">Elite (Randomized)</option>
-            </select>
+        <h2 class="no-print" id="page-title">Force Builder</h2>
+        <details class="no-print">
+            <summary>Release Notes - 23 December 2026</summary>
+            Changes:
+            <ul>
+                <li>I reworked the site's styling.</li>
+                <li><a href="battlefield-support.html">Battlefield Support</a> is now a top level nav item.</li>
+            </ul>
+            If you notice a bug or have feedback, feel free to open an issue 
+            <a href="https://github.com/free-worlds-tech/free-worlds-tech.github.io/issues">here</a>.
+        </details>
+        <h3 id="force-name" class="no-print">BattleTech Force</h3>
+        <div class="no-print">
+            <button id="clear-units-button" class="lazy" title="Remove all units from force" type="reset" onclick="clearUnits()" disabled="disabled">Clear Force List</button>
+            <button id="print-button" class="lazy" title="Print force" type="button" onclick="printForce()">Print Force List</button>
+            <button id="copy-md-button" class="lazy" title="Copy force" type="button" onclick="copyForce()">Copy Force List</button>
         </div>
-        <h4>Selected Units</h4>
-        <div class="unit-costs force-totals">
-            <span>Tonnage: <span id="tonnage-total">0</span></span>
-            <span>Base BV: <span id="bv-total">0</span></span>
-            <span>Adjusted BV: <span id="adj-bv-total">0</span></span>
+        <div class="tab-row no-print">
+            <button id="tab-header-force" title="Force Details" class="tab-header" type="button" onclick="switchToForceTab()">Force</button>
+            <button id="tab-header-search" title="Search Units" class="tab-header" type="button" onclick="switchToSearchTab()">Search</button>
+            <button id="tab-header-availability" title="Check Availability" class="tab-header" type="button" onclick="switchToAvailabilityTab()">Availability</button>
         </div>
-        <p id="empty-force-placeholder"><i><a href="javascript:void(0)" onclick="switchToSearchTab()">Search</a> for units to add to your list.</i></p>
-        <ul id="force-list" class="force-list">
-        </ul>
-        <h4>Networks</h4>
-        <p>Set up C<sup>3</sup> networks for your force.</p>
-        <div>
-            <button id="add-c3-network-button" title="Add a C3 network" type="button" onclick="addC3Network()" disabled="disabled">Add C<sup>3</sup> network</button>
-            <button id="add-c3i-network-button" title="Add a C3i network" type="button" onclick="addC3iNetwork()" disabled="disabled">Add C<sup>3</sup>i network</button>
-        </div>
-        <div id="network-setups">
-        </div>
-    </div>
-    <div id="tab-search" class="tab no-print">
-        <h4>Search Units</h4>
-        <div class="advanced-search">
-            <div class="search-bar">
-                <input id="search-box" class="lazy" type="text" placeholder="Unit Name" onkeydown="searchKeyDown(event)" disabled="disabled">
-                <button id="search-button" class="lazy" title="Search for matching units" type="button" onclick="searchUnits()" disabled="disabled">Search</button>
+        <div id="tab-force-details" class="tab no-print">
+            <h4>Force Details</h4>
+            <div>
+                <label>Name:</label>
+                <input id="force-name-box" class="lazy full-width" type="text" placeholder="BattleTech Force" disabled="disabled" onchange="updateForceName()"/>
+                <label>Era:</label>
+                <select title="Era" id="force-era" class="lazy era-select full-width" onchange="updateForceEra()">
+                </select>
+                <label>Faction:</label>
+                <select title="Faction" id="force-faction" class="lazy faction-select full-width" onchange="updateForceFaction()">
+                </select>
+                <label>Default Experience:</label>
+                <select title="Default Experience" id="force-experience" class="lazy full-width">
+                    <option value="green">Green (5/6)</option>
+                    <option value="random-green">Green (Randomized)</option>
+                    <option value="regular" selected="selected">Regular (4/5)</option>
+                    <option value="random-regular">Regular (Randomized)</option>
+                    <option value="veteran">Veteran (3/4)</option>
+                    <option value="random-veteran">Veteran (Randomized)</option>
+                    <option value="elite">Elite (2/3)</option>
+                    <option value="random-elite">Elite (Randomized)</option>
+                </select>
             </div>
-            <details>
-                <summary>Advanced Search Parameters</summary>
-                <div class="era-and-faction">
-                    <label>Availability:</label>
-                    <select title="Era" id="search-era" class="lazy era-select" onchange="updateSearchEra()">
-                    </select>
-                    <select title="Faction" id="search-faction" class="lazy faction-select" onchange="updateSearchFaction()">
-                    </select>
-                </div>
-                <div class="min-and-max">
-                    <label>Tonnage:</label>
-                    <input type="number" id="search-min-tonnage" placeholder="No Minimum" step="5" min="0">
-                    <input type="number" id="search-max-tonnage" placeholder="No Maximum" step="5" min="0"> 
-                </div>
-                <div class="min-and-max">
-                    <label>Battle Value:</label>
-                    <input type="number" id="search-min-bv" placeholder="No Minimum" step="100" min="0">
-                    <input type="number" id="search-max-bv" placeholder="No Maximum" step="100" min="0"> 
-                </div>
-                <div class="min-and-max">
-                    <label>Walk/Cruise MP:</label>
-                    <input type="number" id="search-min-mp" placeholder="No Minimum" step="1" min="0">
-                    <input type="number" id="search-max-mp" placeholder="No Maximum" step="1" min="0"> 
-                </div>
-                <div class="min-and-max">
-                    <label>Jump MP:</label>
-                    <input type="number" id="search-min-jump" placeholder="No Minimum" step="1" min="0">
-                    <input type="number" id="search-max-jump" placeholder="No Maximum" step="1" min="0"> 
-                </div>
-                <b>Only return these unit types:</b>
-                <label>
-                    <input type="checkbox" id="search-bm" value="bm" checked>
-                    BattleMech
-                </label>
-                <label>
-                    <input type="checkbox" id="search-im" value="im" checked>
-                    IndustrialMech
-                </label>
-                <label>
-                    <input type="checkbox" id="search-pm" value="pm" checked>
-                    ProtoMech
-                </label>
-                <label>
-                    <input type="checkbox" id="search-ba" value="ba" checked>
-                    Battle Armor
-                </label>
-                <label>
-                    <input type="checkbox" id="search-ci" value="ci" checked>
-                    Conventional Infantry
-                </label>
-                <label>
-                    <input type="checkbox" id="search-cv" value="cv" checked>
-                    Combat Vehicle
-                </label>
-                <label>
-                    <input type="checkbox" id="search-qv" value="qv" checked>
-                    QuadVee
-                </label>
-                <b>Only return units with:</b>
-                <label>
-                    <input type="checkbox" id="search-probe" value="probe">
-                    Active Probe
-                </label>
-                <label>
-                    <input type="checkbox" id="search-c3m" value="c3m">
-                    C<sup>3</sup>M
-                </label>
-                <label>
-                    <input type="checkbox" id="search-c3s" value="c3s">
-                    C<sup>3</sup>S
-                </label>
-                <label>
-                    <input type="checkbox" id="search-c3i" value="c3i">
-                    C<sup>3</sup>i
-                </label>
-                <label>
-                    <input type="checkbox" id="search-ecm" value="ecm">
-                    ECM
-                </label>
-                <label>
-                    <input type="checkbox" id="search-omni" value="omni">
-                    Omni
-                </label>
-                <label>
-                    <input type="checkbox" id="search-tag" value="tag">
-                    TAG
-                </label>
-            </details>
+            <h4>Selected Units</h4>
+            <div class="unit-costs force-totals">
+                <span>Tonnage: <span id="tonnage-total">0</span></span>
+                <span>Base BV: <span id="bv-total">0</span></span>
+                <span>Adjusted BV: <span id="adj-bv-total">0</span></span>
+            </div>
+            <p id="empty-force-placeholder"><i><a href="javascript:void(0)" onclick="switchToSearchTab()">Search</a> for units to add to your list.</i></p>
+            <ul id="force-list" class="force-list">
+            </ul>
+            <h4>Networks</h4>
+            <p>Set up C<sup>3</sup> networks for your force.</p>
+            <div>
+                <button id="add-c3-network-button" title="Add a C3 network" type="button" onclick="addC3Network()" disabled="disabled">Add C<sup>3</sup> network</button>
+                <button id="add-c3i-network-button" title="Add a C3i network" type="button" onclick="addC3iNetwork()" disabled="disabled">Add C<sup>3</sup>i network</button>
+            </div>
+            <div id="network-setups">
+            </div>
         </div>
-        <ul id="search-results" class="search-results-list">
-        </ul>
-    </div>
-    <div id="tab-availability" class="tab no-print">
-        <h4>List Availability</h4>
-        <div id="availability-matches">
+        <div id="tab-search" class="tab no-print">
+            <h4>Search Units</h4>
+            <div class="advanced-search">
+                <div class="search-bar">
+                    <input id="search-box" class="lazy" type="text" placeholder="Unit Name" onkeydown="searchKeyDown(event)" disabled="disabled">
+                    <button id="search-button" class="lazy" title="Search for matching units" type="button" onclick="searchUnits()" disabled="disabled">Search</button>
+                </div>
+                <details>
+                    <summary>Advanced Search Parameters</summary>
+                    <div class="era-and-faction">
+                        <label>Availability:</label>
+                        <select title="Era" id="search-era" class="lazy era-select" onchange="updateSearchEra()">
+                        </select>
+                        <select title="Faction" id="search-faction" class="lazy faction-select" onchange="updateSearchFaction()">
+                        </select>
+                    </div>
+                    <div class="min-and-max">
+                        <label>Tonnage:</label>
+                        <input type="number" id="search-min-tonnage" placeholder="No Minimum" step="5" min="0">
+                        <input type="number" id="search-max-tonnage" placeholder="No Maximum" step="5" min="0"> 
+                    </div>
+                    <div class="min-and-max">
+                        <label>Battle Value:</label>
+                        <input type="number" id="search-min-bv" placeholder="No Minimum" step="100" min="0">
+                        <input type="number" id="search-max-bv" placeholder="No Maximum" step="100" min="0"> 
+                    </div>
+                    <div class="min-and-max">
+                        <label>Walk/Cruise MP:</label>
+                        <input type="number" id="search-min-mp" placeholder="No Minimum" step="1" min="0">
+                        <input type="number" id="search-max-mp" placeholder="No Maximum" step="1" min="0"> 
+                    </div>
+                    <div class="min-and-max">
+                        <label>Jump MP:</label>
+                        <input type="number" id="search-min-jump" placeholder="No Minimum" step="1" min="0">
+                        <input type="number" id="search-max-jump" placeholder="No Maximum" step="1" min="0"> 
+                    </div>
+                    <b>Only return these unit types:</b>
+                    <label>
+                        <input type="checkbox" id="search-bm" value="bm" checked>
+                        BattleMech
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-im" value="im" checked>
+                        IndustrialMech
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-pm" value="pm" checked>
+                        ProtoMech
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-ba" value="ba" checked>
+                        Battle Armor
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-ci" value="ci" checked>
+                        Conventional Infantry
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-cv" value="cv" checked>
+                        Combat Vehicle
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-qv" value="qv" checked>
+                        QuadVee
+                    </label>
+                    <b>Only return units with:</b>
+                    <label>
+                        <input type="checkbox" id="search-probe" value="probe">
+                        Active Probe
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-c3m" value="c3m">
+                        C<sup>3</sup>M
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-c3s" value="c3s">
+                        C<sup>3</sup>S
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-c3i" value="c3i">
+                        C<sup>3</sup>i
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-ecm" value="ecm">
+                        ECM
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-omni" value="omni">
+                        Omni
+                    </label>
+                    <label>
+                        <input type="checkbox" id="search-tag" value="tag">
+                        TAG
+                    </label>
+                </details>
+            </div>
+            <ul id="search-results" class="search-results-list">
+            </ul>
         </div>
-    </div>
-    <div id="force-list-print" class="force-list print-only">
-    </div>
+        <div id="tab-availability" class="tab no-print">
+            <h4>List Availability</h4>
+            <div id="availability-matches">
+            </div>
+        </div>
+        <div id="force-list-print" class="force-list print-only">
+        </div>
+    </main>
     <footer>
         <p>Maintained by <a href="https://github.com/scottboehmer">Scott Boehmer</a>.</p>
         <p>Built using data from <a href="https://megamek.org">MegaMek</a> and the <a href="http://masterunitlist.info/">Master Unit List</a>.</p>
