@@ -1,0 +1,337 @@
+:root,
+::backdrop {
+    color-scheme: light dark;
+
+    --header-font: sans-serif;
+    --control-font: sans-serif;
+    --body-font: sans-serif;
+    --code-font: monospace;
+
+    --standard-border-radius: 4px;
+    --standard-border-width: 1px;
+
+    --bg: light-dark(#ffffff, #212121);
+    --overlay-bg: rgb(from #888888 r g b / 0.2);
+    --text: light-dark(#212121, #e4e4e4);
+    --text-light: #808080;
+    --accent: #9f2ac8;
+    --accent-hover: #c14de9;
+    --accent-hint: rgb(from var(--accent) r g b / 0.2);
+    --accent-text: light-dark(#e4e4e4, #212121);
+    --disabled: light-dark(#e0e0e0, #202020);
+    --disabled-text: #808080;
+    --border: #9f2ac8;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-family: var(--body-font);
+    scroll-behavior: smooth;
+}
+
+body {
+    color: var(--text);
+    background-color: var(--bg);
+    font-size: 1rem;
+    margin: 0;
+}
+
+header {
+    background-color: var(--overlay-bg);
+    border-bottom: var(--standard-border-width) solid var(--border);
+    padding: 0 4rem;
+}
+
+header > h1 {
+    margin-top: 0;
+}
+
+header > .logo {
+    display: none;
+}
+
+footer {
+    margin-top: 4rem;
+    color: var(--text-light);
+    border-top: var(--standard-border-width) solid var(--border);
+    padding: 0 4rem;
+}
+
+main {
+    padding: 0 4rem;
+}
+
+main.narrow {
+    display: grid;
+    grid-template-columns: 1fr min(45rem, 90%) 1fr;
+    padding: 0;
+}
+
+main.narrow > * {
+    grid-column: 2;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--header-font);
+    margin-top: 2rem;
+    margin-bottom: 0;
+}
+
+h1 {
+    font-size: 1.75rem; 
+    font-weight: bold;
+}
+
+h2 {
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+h1 + h2 {
+    margin-top: 0;
+}
+
+h3 {
+    font-size: 1.45rem;
+    font-weight: bold;
+}
+
+h2 + h3 {
+    margin-top: 0;
+}
+
+h4 {
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+h3 + h4 {
+    margin-top: 0;
+}
+
+h5 {
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+h4 + h5 {
+    margin-top: 0;
+}
+
+h6 {
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+h5 + h6 {
+    margin-top: 0;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+pre,
+code {
+    font-family: var(--code-font);
+}
+
+nav > a {
+    margin: 0 1rem 1rem 0;
+    padding: 8px;
+    text-decoration: none;
+    border: var(--standard-border-width) solid var(--border);
+    border-radius: var(--standard-border-radius);
+    display: inline-block;
+    font-family: var(--control-font);
+    font-size: 0.75rem;
+
+    &:hover {
+        background-color: var(--accent-hint);
+    }
+
+    &.current {
+        background-color: var(--accent-hint);
+    }
+}
+
+a,
+a:visited {
+  color: var(--accent);
+}
+
+a:hover {
+  text-decoration: none;
+  color: var(--accent-hover);
+}
+
+button {
+    border: var(--standard-border-width) solid var(--border);
+    background-color: var(--accent);
+    border-radius: var(--standard-border-radius);
+    color: var(--accent-text);
+    font-size: inherit;
+    font-family: inherit;
+    box-shadow: none;
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--control-font);
+
+    &:enabled:hover {
+        background-color: var(--accent-hover);
+        cursor: pointer;
+    }
+
+    &[disabled] {
+        background-color: var(--disabled);
+        border-color: var(--disabled);
+        color: var(--disabled-text);
+        cursor: not-allowed;
+    }
+}
+
+button.secondary {
+    background-color: transparent;
+    color: var(--text);
+
+    &:enabled:hover {
+        background-color: var(--accent-hint);
+    }
+
+    &[disabled] {
+        background-color: transparent;
+        color: var(--disabled-text);
+    }
+}
+
+blockquote {
+  margin-inline-start: 2rem;
+  margin-inline-end: 0;
+  margin-block: 2rem;
+  padding: 0.4rem 0.8rem;
+  border-inline-start: 0.35rem solid var(--accent);
+  color: var(--text-light);
+  font-style: italic;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--standard-border-radius);
+}
+
+figure {
+    margin: 1rem;
+}
+
+figcaption {
+    color: var(--text-light);
+}
+
+details {
+    /*background-color: var(--overlay-bg);*/
+    border: var(--standard-border-width) solid var(--border);
+    border-radius: var(--standard-border-radius);
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+    font-family: var(--control-font);
+    margin: -0.5rem;
+    padding: 0.5rem;  
+    
+    &:hover {
+        background-color: var(--accent-hint);
+    }
+}
+
+details[open] > summary {
+    margin-bottom: 0.5rem;
+}
+
+label {
+    display: block;
+    font-family: var(--control-font);
+}
+
+select {
+    appearance: none;
+    color: var(--text);
+    background-color: var(--bg);
+    border: var(--standard-border-width) solid var(--border);
+    font-size: inherit;
+    font-family: inherit;
+    display: inline-block;
+    max-width: 100%;
+    border-radius: var(--standard-border-radius);
+    box-shadow: none;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--control-font);
+
+    &:enabled:hover {
+        cursor: pointer;
+        background-color: var(--accent-hint);
+    }
+}
+
+input {
+    appearance: none;
+    font-size: inherit;
+    font-family: inherit;
+    display: inline-block;
+    max-width: 100%;
+    color: var(--text);
+    background-color: var(--bg);
+    border: var(--standard-border-width) solid var(--border);
+    border-radius: var(--standard-border-radius);
+    box-shadow: none;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+::placeholder {
+    color: var(--text-light);
+    opacity: 1;
+}
+
+input[type="checkbox"] {
+    vertical-align: middle;
+    position: relative;
+    width: min-content;
+
+    &:checked {
+        background-color: var(--accent);
+    }
+}
+
+textarea {
+    font-size: inherit;
+    font-family: inherit;
+    border-radius: var(--standard-border-radius);
+    display:inline-block;
+    max-width: 100%;
+    color: var(--text);
+    background-color: var(--bg);
+    border: var(--standard-border-width) solid var(--border);
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+
+    &:not([cols]) {
+        width: 100%;
+    }
+}
