@@ -43,7 +43,8 @@
             This is a prototype page for trying out different potential force builder layouts.
         </p>
 
-        <strong>Charming Crocodiles</strong>
+        <h3 id="force-name-header">Charming Crocodiles</h3>
+        <div class="minor">9 units • 9,748 BV • 27 BSP</div>
         <div class="toolbar">
             <button><span class="material-symbols-outlined">edit_note</span></button>
             <button><span class="material-symbols-outlined">docs_add_on</span></button>
@@ -63,7 +64,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Enforcer III ENF-6M</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -73,7 +74,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Jackalope JLP-KA</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -83,7 +84,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Shadow Hawk IIC</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -93,7 +94,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Panther PNT-9K</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -113,7 +114,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Rifleman RFL-7N2</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -123,7 +124,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Centurion CN10-D</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -133,7 +134,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Blackjack BJ-4</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -143,7 +144,7 @@
                         <div class="content-and-tools">
                             <div>
                                 <div>Hellspawn HSN-7D</div>
-                                <div class="minor">50 tons • 4/5 • 1,568 BV</div>
+                                <div class="minor">50 tons • Skills 4/5 • 1,568 BV</div>
                             </div>
                             <div class="toolbar">
                                 <button><span class="material-symbols-outlined">edit_note</span></button>
@@ -157,7 +158,7 @@
                     <div class="toolbar">
                         <button><span class="material-symbols-outlined">destruction</span></button>
                         <button><span class="material-symbols-outlined">local_shipping</span></button>
-                        <button><span class="material-symbols-outlined">travel</span></button>
+                        <button disabled><span class="material-symbols-outlined">travel</span></button>
                     </div>
                     <div class="table">
                         <div class="content-and-tools">
@@ -182,8 +183,34 @@
                     </div> 
                 </details>
             </div>
-            <div id="details-pane">
-                <div>8,000 BV</div>
+            <div id="details-pane" class="form">
+                <label>Force Name</label>
+                <input id="force-name-input" type="text" value="Charming Crocodiles">
+                <label>Era</label>
+                <select>
+                    <option>No Era Selected</option>
+                    <option>Age of War</option>
+                    <option>Star League</option>
+                    <option>Early Succession Wars</option>
+                    <option>Late Succession Wars - LosTech</option>
+                    <option>Late Succession Wars - Renaissance</option>
+                    <option>Clan Invasion</option>
+                    <option>Civil War</option>
+                    <option>Jihad</option>
+                    <option>Early Republic</option>
+                    <option>Late Republic</option>
+                    <option>Dark Age</option>
+                    <option>ilClan</option>
+                </select>
+                <label>Faction</label>
+                <select>
+                    <option>No Faction Selected</option>
+                    <option>Capellan Confederation</option>
+                    <option>Draconis Combine</option>
+                    <option>Federated Suns</option>
+                    <option>Free Worlds League</option>
+                    <option>Lyran Commonwealth</option>
+                </select>
             </div>
         </div>
     </main>

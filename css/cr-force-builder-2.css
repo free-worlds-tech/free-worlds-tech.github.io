@@ -10,6 +10,10 @@ div.adaptive-two-column {
 @media only screen and (max-width: 45rem) {
     div.adaptive-two-column {
         display: block;
+
+        & > *:not(:first-child) {
+            margin-left: 0;
+        }
     }
 }
 
@@ -25,6 +29,22 @@ div.adaptive-two-column {
 
     & > *:nth-child(even) {
         background-color: var(--overlay-bg);
+    }
+}
+
+.border {
+    border: var(--standard-border-width) solid var(--border);
+    border-radius: var(--standard-border-radius);
+    padding: 0.5rem;
+}
+
+.form {
+    & > label {
+        font-weight: bold;
+    }
+
+    & > * {
+        width: 100%;
     }
 }
 
@@ -58,6 +78,10 @@ div.adaptive-two-column {
 
     align-items: center;
 
+    &:disabled {
+        color: var(--text-light)
+    }
+
     &:enabled:hover {
         background-color: var(--accent-hint);
     }
@@ -79,3 +103,19 @@ div.adaptive-two-column {
     font-size: 0.75rem;
     color: var(--text-light);
 }
+
+/*
+// To customize the arrow before a details summary
+
+
+summary::marker {
+    content: "";
+}
+
+summary::before {
+    content: "+ ";
+}
+
+details[open] > summary::before {
+    content: "- ";
+} */

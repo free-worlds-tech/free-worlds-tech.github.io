@@ -24,6 +24,25 @@ class DataClass {
     }
 }
 
+function bindElementText(elementId, dataClass, propertyName, transform) {
+    const element = document.getElementById(elementId);
+    const converter = transform != undefined ? (x) => transform(x) : (x) => x;
+    element.innerText = converter(dataClass[propertyName]);
+
+    dataClass.addPropertyObserver(propertyName, () => {
+        element.innerText = converter(dataClass[propertyName]);
+    });
+}
+
+function bindPropertyToInput(elementId, dataClass, propertyName) {
+    const element = document.getElementById(elementId);
+    element.value = dataClass[propertyName];
+
+    element.addEventListener("change", () => {
+        dataClass[propertyName] = element.value.trim();
+    });
+}
+
 class ForceBuildingLimits {
     #bvLimit;
     #bspLimit;
