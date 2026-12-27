@@ -200,7 +200,7 @@ function createUnitSummaryRow(formation, unit, detailsPane) {
     unitRow.appendChild(unitSummary);
 
     const unitCommands = [
-        { icon: "edit_note", tooltip: "Unit Properties", disabled: true, action: () => {} },
+        { icon: "edit_note", tooltip: "Unit Properties", action: () => showUnitProperties(detailsPane, unit) },
         { icon: "delete", tooltip: "Delete Unit", action: () => showDeleteUnitConfirmation(detailsPane, formation, unit) }
     ];
     const unitToolbar = createToolbar(unitCommands);
@@ -249,6 +249,16 @@ function showNewFormationProperties(container, force) {
     force.addFormation(newFormation);
 
     showFormationProperties(container, newFormation);
+}
+
+function showUnitProperties(container, unit) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    header.innerText = `${unit.name} Properties`;
+    container.appendChild(header);
+
+    // TODO: Tonnage, Base BV, Adjusted BV, Gunnery, Piloting...
 }
 
 function showAddUnitToFormation(container, formation) {
@@ -423,8 +433,7 @@ function showDeleteUnitConfirmation(container, formation, unit) {
     buttonContainer.appendChild(cancelButton);
 
     cancelButton.addEventListener("click", () => {
-        // TODO: Show unit properties instead once that UI is ready...
-        showFormationProperties(container, formation);
+        showUnitProperties(container, unit);
     });
 
     container.appendChild(buttonContainer);
