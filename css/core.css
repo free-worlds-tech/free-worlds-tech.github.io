@@ -376,3 +376,116 @@ textarea {
 .row-details {
     margin-right: 8px;
 }
+
+div.adaptive-two-column {
+    display: grid;
+    grid-template-columns: 20rem 1fr;
+
+    & > *:not(:first-child) {
+        margin-left: 0.5rem;
+    }
+}
+
+@media only screen and (max-width: 45rem) {
+    div.adaptive-two-column {
+        display: block;
+
+        & > *:not(:first-child) {
+            margin-left: 0;
+        }
+    }
+}
+
+.table {
+
+    & > * {
+        align-items: center;
+    }
+
+    & > *:nth-child(even) {
+        background-color: var(--overlay-bg);
+    }
+}
+
+details > .table > * {
+        margin-right: -0.5rem;
+        margin-left: -0.5rem;
+        padding-right: 0.5rem;
+        padding-left: 0.5rem;
+}
+
+.border {
+    border: var(--standard-border-width) solid var(--border);
+    border-radius: var(--standard-border-radius);
+    padding: 0.5rem;
+}
+
+.form {
+    & > label {
+        font-weight: bold;
+    }
+
+    & > * {
+        width: 100%;
+    }
+
+    & > *:first-child {
+        margin-top: 0;
+    }
+}
+
+.content-and-tools {
+    display: flex;
+
+    & > *:first-child {
+        flex: 1;
+    }
+
+    & > *:not(:first-child) {
+        flex: none;
+    }
+}
+
+.toolbar {
+    display: flex;
+    margin-bottom: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.toolbar > button {
+    margin: 0;
+    font-size: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.2rem;
+
+    background-color: transparent;
+    color: var(--accent);
+
+    align-items: center;
+
+    &:disabled {
+        color: var(--text-light)
+    }
+
+    &:enabled:hover {
+        background-color: var(--accent-hint);
+    }
+
+    &:not(:first-child) {
+        border-radius: 0 var(--standard-border-radius) var(--standard-border-radius) 0;
+    }
+
+    &:not(:last-child) {
+        border-radius: var(--standard-border-radius) 0 0 var(--standard-border-radius);
+    }
+
+    &:not(:first-child):not(:last-child) {
+        border-radius: 0;
+    }
+}
+
+.minor {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}

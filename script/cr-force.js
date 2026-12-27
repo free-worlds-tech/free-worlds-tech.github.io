@@ -24,8 +24,7 @@ class DataClass {
     }
 }
 
-function bindElementText(elementId, dataClass, propertyName, transform) {
-    const element = document.getElementById(elementId);
+function bindElementText(element, dataClass, propertyName, transform) {
     const converter = transform != undefined ? (x) => transform(x) : (x) => x;
     element.innerText = converter(dataClass[propertyName]);
 
@@ -34,13 +33,29 @@ function bindElementText(elementId, dataClass, propertyName, transform) {
     });
 }
 
-function bindPropertyToInput(elementId, dataClass, propertyName) {
+function bindElementTextById(elementId, dataClass, propertyName, transform) {
     const element = document.getElementById(elementId);
+    bindElementText(element, dataClass, propertyName, transform);
+}
+
+function bindPropertyToInput(element, dataClass, propertyName, defaultValue) {
     element.value = dataClass[propertyName];
 
-    element.addEventListener("change", () => {
-        dataClass[propertyName] = element.value.trim();
+    element.addEventListener("input", () => {
+        const inputValue = element.value.trim();
+        if (defaultValue != undefined && inputValue === "") {
+            dataClass[propertyName] = defaultValue;
+        }
+        else {
+            dataClass[propertyName] = inputValue;
+        }
+        
     });
+}
+
+function bindPropertyToInputById(elementId, dataClass, propertyName) {
+    const element = document.getElementById(elementId);
+    bindPropertyToInput(element, dataClass, propertyName);
 }
 
 class ForceBuildingLimits {
@@ -142,6 +157,8 @@ class Force extends DataClass {
 
         formation.addPropertyObserver("battleValue", () => this.propertyChanged("battleValue", this.battleValue));
         formation.addPropertyObserver("unitCount", () => this.propertyChanged("unitCount", this.unitCount));
+
+        this.propertyChanged("formations", { add: formation });
     }
 
     removeFormation(formation) {
@@ -150,6 +167,8 @@ class Force extends DataClass {
 
         this.propertyChanged("battleValue", this.battleValue);
         this.propertyChanged("unitCount", this.unitCount);
+
+        this.propertyChanged("formations", { remove: formation });
     }
 
     forEachFormation(action) {
@@ -308,6 +327,22 @@ class Unit extends DataClass {
 
     get tonnage() {
         return this.#tonnage;
+    }
+
+    get gunnery() {
+        return this.#skills["gunnery"];
+    }
+
+    set gunnery(value) {
+        this.setSkill("gunnery", value);
+    }
+
+    get piloting() {
+        return this.#skills["piloting"];
+    }
+
+    set piloting(value) {
+        this.setSkill("piloting", value);
     }
 
     setSkill(skill, rating) {
