@@ -656,9 +656,15 @@ function showAddUnitToFormation(container, force, formation) {
                         unitRow.style.paddingRight = "0.5rem";
                         unitRow.style.paddingLeft = "0.5rem";
 
+                        const unitSummary = document.createElement("div");
                         const unitName = document.createElement("div");
                         unitName.innerText = matchingUnit.name;
-                        unitRow.appendChild(unitName);
+                        unitSummary.appendChild(unitName);
+                        const unitInfo = document.createElement("div");
+                        unitInfo.classList.add("minor");
+                        unitInfo.innerText = `${matchingUnit.tonnage} tons • ${matchingUnit.role} • ${matchingUnit.bv.toLocaleString("en-us")} BV`;
+                        unitSummary.appendChild(unitInfo);
+                        unitRow.appendChild(unitSummary);
 
                         const searchResultCommands = [
                             { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: () => {
@@ -714,7 +720,7 @@ function showAddSupportStrike(container, force) {
     container.innerHTML = "";
 
     const header = document.createElement("h3");
-    header.innerText = "Add Support Strike";
+    header.innerText = "Add Battlefield Support Strikes";
     container.appendChild(header);
 
     const searchResults = document.createElement("div");
