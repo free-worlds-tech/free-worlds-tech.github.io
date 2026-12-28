@@ -125,6 +125,12 @@ function initializeInterface(force) {
         if (e.add != undefined) {
             const supportRow = createSupportSummaryRow(force, e.add, detailsPane);
             supportTable.appendChild(supportRow);
+
+            force.addPropertyObserver("support", e2 => {
+                if (e2.remove == e.add) {
+                    supportRow.remove();
+                }
+            })
         }
     });
  
@@ -357,7 +363,7 @@ function createSupportSummaryRow(force, support, detailsPane) {
 
     const supportCommands = [
         { icon: "edit_note", tooltip: "Support Properties", disabled: true, action: () => {} },
-        { icon: "delete", tooltip: "Delete Support", disabled: true, action: () => {} }
+        { icon: "delete", tooltip: "Delete Support", action: () => showDeleteSupportConfirmation(detailsPane, force, support) }
     ];
     const supportToolbar = createToolbar(supportCommands);
     supportRow.appendChild(supportToolbar);
@@ -823,6 +829,46 @@ function showDeleteUnitConfirmation(container, formation, unit) {
 
     cancelButton.addEventListener("click", () => {
         showUnitProperties(container, unit);
+    });
+
+    container.appendChild(buttonContainer);
+}
+
+function showDeleteSupportConfirmation(container, force, support) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    header.innerText = `Delete ${support.name}`;
+    container.appendChild(header);
+
+    const description = document.createElement("p");
+    description.innerText = `This will remove the battlefield support element ${support.name} from the force. This cannot be undone.`;
+    container.appendChild(description);
+
+    const buttonContainer = document.createElement("div");
+    buttonContainer.style.display = "flex";
+    buttonContainer.style.gap = "0.5rem";
+    
+    const deleteButton = document.createElement("button");
+    deleteButton.innerText = "Delete";
+    deleteButton.style.flex = "1";
+    buttonContainer.appendChild(deleteButton);
+
+    deleteButton.addEventListener("click", () => {
+        force.removeSupport(support);
+        showForceProperties(container, force);
+    });
+
+    const cancelButton = document.createElement("button");
+    cancelButton.innerText = "Cancel";
+    cancelButton.classList.add("secondary");
+    cancelButton.style.flex = "1";
+    buttonContainer.appendChild(cancelButton);
+
+    cancelButton.addEventListener("click", () => {
+        //showUnitProperties(container, unit);
+        // TODO: Show support properties when available...
+        showForceProperties(container, force);
     });
 
     container.appendChild(buttonContainer);
