@@ -7,10 +7,33 @@ function initializeInterface(force) {
 
     const forceSubheader = document.createElement("div");
     forceSubheader.classList.add("minor");
+
+    const forceEra = document.createElement("span");
+    bindElementText(forceEra, force, "era", (value) => {
+        if (value == "any") {
+            return "Unspecified Era";
+        } else {
+            return getEraDisplayName(value);
+        }
+    });
+    forceSubheader.appendChild(forceEra);
+    forceSubheader.append(" • ");
+
+    const forceFaction = document.createElement("span");
+    bindElementText(forceFaction, force, "faction", (value) => {
+        if (value == "any") {
+            return "Unspecified Faction";
+        } else {
+            return getFactionDisplayName(value);
+        }
+    });
+    forceSubheader.appendChild(forceFaction);
+    forceSubheader.append(" • ");
+
     const forceUnitCount = document.createElement("span");
     bindElementText(forceUnitCount, force, "unitCount", (value) => {
         if (value == 0) {
-            return "no units";
+            return "No units";
         } else if (value == 1) {
             return "1 unit";
         } else {
@@ -133,6 +156,86 @@ function createSkillSelect(unit, skill) {
     return select;
 }
 
+function createEraSelect() {
+    const select = document.createElement("select");
+    populateEraOptions(select);
+    return select;
+}
+
+function populateEraOptions(eraSelect, selectedFaction) {
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "any";
+    defaultOption.innerText = "No Era Selected";
+    eraSelect.appendChild(defaultOption);
+
+    const eras = selectedFaction != undefined ?
+        getFilteredErasInOrder(selectedFaction) :
+        getErasInOrder();
+
+    eras.forEach(eraId => {
+        const option = document.createElement("option");
+        option.value = eraId;
+        option.innerText = getEraDisplayName(eraId);
+        eraSelect.appendChild(option);
+    });
+}
+
+function createFactionSelect() {
+    const select = document.createElement("select");
+    populateFactionOptions(select);
+    return select;
+}
+
+function populateFactionOptions(factionSelect, selectedEra) {
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "any";
+    defaultOption.innerText = "No Faction Selected";
+    factionSelect.appendChild(defaultOption);
+
+    const factions = selectedEra != undefined ?
+        getFilteredFactionsInOrder(selectedEra) :
+        getFactionsInOrder();
+
+    factions.forEach(factionId => {
+        const option = document.createElement("option");
+        option.value = factionId;
+        option.innerText = getFactionDisplayName(factionId);
+        factionSelect.appendChild(option);
+    });
+}
+
+function linkEraAndFactionSelects(eraSelect, factionSelect) {
+    let updating = false;
+    eraSelect.addEventListener("change", () => {
+        if (!updating) {
+            const selectedEra = eraSelect.value;
+            const selectedFaction = factionSelect.value;
+            factionSelect.innerHTML = "";
+            updating = true;
+            populateFactionOptions(factionSelect, selectedEra);
+            if (selectedFaction != undefined) {
+                factionSelect.value = selectedFaction;
+            }
+            updating = false;
+        }
+    });
+
+    factionSelect.addEventListener("change", () => {
+        if (!updating) {
+            const selectedFaction = factionSelect.value;
+            const selectedEra = eraSelect.value;
+            eraSelect.innerHTML = "";
+            updating = true;
+            populateEraOptions(eraSelect, selectedFaction);
+            if (selectedEra != undefined) {
+                eraSelect.value = selectedEra;
+            }
+            updating = false;
+        }
+    });
+}
+
+
 function createFormationSummary(force, formation, detailsPane) {
     const details = document.createElement("details");
     details.open = true;
@@ -143,7 +246,7 @@ function createFormationSummary(force, formation, detailsPane) {
 
     const formationCommands = [
         { icon: "edit_note", tooltip: "Formation Properties", action: () => showFormationProperties(detailsPane, formation) },
-        { icon: "add", tooltip: "Add Unit", action: () => showAddUnitToFormation(detailsPane, formation) },
+        { icon: "add", tooltip: "Add Unit", action: () => showAddUnitToFormation(detailsPane, force, formation) },
         { icon: "delete", tooltip: "Delete Formation", action: () => showDeleteFormationConfirmation(detailsPane, force, formation) }
     ];
     const formationToolbar = createToolbar(formationCommands);
@@ -242,6 +345,25 @@ function showForceProperties(container, force) {
     forceNameInput.placeholder = "Name this force";
     bindPropertyToInput(forceNameInput, force, "name", "Force");
     container.appendChild(forceNameInput);
+
+    const forceEraLabel = document.createElement("label");
+    forceEraLabel.innerText = "Era";
+    container.appendChild(forceEraLabel);
+
+    const forceEraSelect = createEraSelect();
+    container.appendChild(forceEraSelect);
+
+    const forceFactionLabel = document.createElement("label");
+    forceFactionLabel.innerText = "Faction";
+    container.appendChild(forceFactionLabel);
+
+    const forceFactionSelect = createFactionSelect();
+    container.appendChild(forceFactionSelect);
+
+    bindPropertyToSelect(forceEraSelect, force, "era");
+    bindPropertyToSelect(forceFactionSelect, force, "faction");
+
+    linkEraAndFactionSelects(forceEraSelect, forceFactionSelect);
 }
 
 function showFormationProperties(container, formation) {
@@ -297,7 +419,7 @@ function showUnitProperties(container, unit) {
     container.appendChild(pilotingSelect);
 }
 
-function showAddUnitToFormation(container, formation) {
+function showAddUnitToFormation(container, force, formation) {
     container.innerHTML = "";
 
     const header = document.createElement("h3");
@@ -319,28 +441,67 @@ function showAddUnitToFormation(container, formation) {
 
     container.appendChild(searchBar);
 
+    const filterDetails = document.createElement("details");
+    const filterSummary = document.createElement("summary");
+    filterSummary.innerText = "Advanced Filters";
+    filterDetails.appendChild(filterSummary);
+
+    const filterForm = document.createElement("div");
+    filterForm.classList.add("form");
+    filterDetails.appendChild(filterForm);
+
+    const searchEraLabel = document.createElement("label");
+    searchEraLabel.innerText = "Era";
+    filterForm.appendChild(searchEraLabel);
+
+    const searchEraSelect = createEraSelect();
+    searchEraSelect.value = force.era;
+    filterForm.appendChild(searchEraSelect);
+
+    const searchFactionLabel = document.createElement("label");
+    searchFactionLabel.innerText = "Faction";
+    filterForm.appendChild(searchFactionLabel);
+
+    const searchFactionSelect = createFactionSelect();
+    searchFactionSelect.value = force.faction;
+    filterForm.appendChild(searchFactionSelect);
+
+    linkEraAndFactionSelects(searchEraSelect, searchFactionSelect);
+
+    container.appendChild(filterDetails);
+
     const searchResults = document.createElement("div");
     searchResults.classList.add("table");
     container.appendChild(searchResults);
 
     let searchInProgress = false;
-    function search(rawQuery) {
+    function search(rawQuery, filters, resumeToken) {
         if (searchInProgress) {
             return;
         }
         const query = rawQuery.toLowerCase().trim();
-        let moreAvailable = false;
 
         let searchParams = new URLSearchParams();
         searchParams.append("type", "bm");
         if (query.length > 0) {
             searchParams.append("name", query);
         }
+        if (filters.faction != "any") {
+            searchParams.append("faction", filters.faction);
+        }
+        if (filters.era != "any") {
+            searchParams.append("era", filters.era);
+        }
+        if (resumeToken !== undefined) {
+            searchParams.append("r", resumeToken);
+        }
 
-        searchResults.innerHTML = "";
-        const searchingPlaceholder = document.createElement("p");
-        searchingPlaceholder.innerText = "Searching...";
-        searchResults.appendChild(searchingPlaceholder);
+        if (resumeToken === undefined) {
+            searchResults.innerHTML = "";
+            const searchingPlaceholder = document.createElement("p");
+            searchingPlaceholder.innerText = "Searching...";
+            searchResults.appendChild(searchingPlaceholder);
+        }
         searchInProgress = true;
 
         let searchUri = "https://fwti-unitsearch.azurewebsites.net/api/search?";
@@ -358,7 +519,9 @@ function showAddUnitToFormation(container, formation) {
                     return;
                 }
                 response.json().then((data) => {
-                    searchResults.innerHTML = "";
+                    if (resumeToken === undefined) {
+                        searchResults.innerHTML = "";
+                    }
                     searchInProgress = false;
                     if (data.units.length == 0) {
                         const noResultsMessage = document.createElement("p");
@@ -388,14 +551,41 @@ function showAddUnitToFormation(container, formation) {
 
                         searchResults.appendChild(unitRow);
                     });
+
+                    if (data.resume > 0) {
+                        const showMoreRow = document.createElement("div");
+                        showMoreRow.style.padding = "0.5rem";
+                        const showMoreButton = document.createElement("button");
+                        showMoreButton.style.width = "100%";
+                        showMoreButton.classList.add("secondary");
+
+                        showMoreButton.innerText = "Show more results";
+
+                        showMoreButton.addEventListener("click", () => {
+                            search(rawQuery, filters, data.resume);
+                            showMoreRow.remove();
+                        });
+
+                        showMoreRow.appendChild(showMoreButton);
+                        searchResults.appendChild(showMoreRow);
+                    }
                 });
             });
     }
 
-    searchButton.addEventListener("click", () => search(searchInput.value));
+    function getSearchFilters() {
+        return {
+            faction: searchFactionSelect.value,
+            era: searchEraSelect.value
+        };
+    }
+
+    searchButton.addEventListener("click", () => {
+        search(searchInput.value, getSearchFilters());
+    });
     searchInput.addEventListener("keydown", e => {
         if (e.key == "Enter") {
-            search(searchInput.value);
+            search(searchInput.value, getSearchFilters());
         }
     });
 }
@@ -479,6 +669,8 @@ function showDeleteUnitConfirmation(container, formation, unit) {
 (function () {
     const force = new Force();
     force.name = "Charming Crocodiles";
+    force.era = "ilclan";
+    force.faction = "mercenary";
 
     const defaultFormation = new Formation("Alpha");
     force.addFormation(defaultFormation);

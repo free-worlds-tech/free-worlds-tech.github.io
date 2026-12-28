@@ -58,6 +58,14 @@ function bindPropertyToInputById(elementId, dataClass, propertyName) {
     bindPropertyToInput(element, dataClass, propertyName);
 }
 
+function bindPropertyToSelect(element, dataClass, propertyName) {
+    element.value = dataClass[propertyName];
+
+    element.addEventListener("change", () => {
+        dataClass[propertyName] = element.value;
+    });
+}
+
 class ForceBuildingLimits {
     #bvLimit;
     #bspLimit;
