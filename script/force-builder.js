@@ -432,9 +432,70 @@ function showUnitProperties(container, unit) {
     pilotingSelect.id = "piloting-select";
     container.appendChild(pilotingSelect);
 
-    const properties = document.createElement("pre");
+    if (unit.carriesAmmo) {
+        const ammoHeader = document.createElement("h4");
+        ammoHeader.innerText = "Ammo Selections";
+        container.appendChild(ammoHeader);
+
+        unit.forEachAmmoBin((bin) => {
+            const weaponInfo = getCoreRulesWeaponInfo(bin.weaponType);
+
+            if (weaponInfo != undefined) {
+                const ammoInfo = getCoreRulesAvailableAmmoTypesForWeaponId(bin.weaponType);
+
+                const binLabel = document.createElement("label");
+                binLabel.innerText = `${weaponInfo.name} [${bin.location}]`;
+                container.appendChild(binLabel);
+
+                const binSelect = document.createElement("select");
+                ammoInfo.forEach(ammoType => {
+                    if (!ammoType.requirement || unit.hasSpecial(ammoType.requirement)) {
+                        const option = document.createElement("option");
+                        option.value = ammoType.id;
+                        option.innerText = ammoType.name;
+                        binSelect.appendChild(option);
+                    }
+                });
+                binSelect.value = bin.ammoType;
+                binSelect.addEventListener("change", () => {
+                    const wasCaseless = bin.ammoType == "caseless";
+                    bin.ammoType = binSelect.value;
+                    const isCaseless = bin.ammoType == "caseless";
+                    if (wasCaseless && !isCaseless) {
+                        // Set all other matching bins to standard
+                        unit.forEachAmmoBin(otherBin => {
+                            if (otherBin.weaponType == bin.weaponType && otherBin.ammoType == "caseless") {
+                                otherBin.ammoType = "standard";
+                            }
+                        });
+                    } else if (!wasCaseless && isCaseless) {
+                        // Set all other matching bins to caseless
+                        unit.forEachAmmoBin(otherBin => {
+                            if (otherBin.weaponType == bin.weaponType && otherBin.ammoType != "caseless") {
+                                otherBin.ammoType = "caseless";
+                            }
+                        });
+                    }
+                });
+                bin.addPropertyObserver("ammoType", () => {
+                    if (binSelect.value != bin.ammoType) {
+                        binSelect.value = bin.ammoType;
+                    }
+                });
+                container.appendChild(binSelect);
+                
+            } else {
+                const temp = document.createElement("p");
+                temp.innerText = `${bin.weaponType} + ${bin.location} + ${bin.ammoType}`;
+                container.appendChild(temp);
+            }
+        });
+    }
+
+    // Include JSON unit props
+    /*const properties = document.createElement("pre");
     properties.innerText = JSON.stringify(unit.props, null, 2);
-    container.appendChild(properties);
+    container.appendChild(properties);*/
 }
 
 function showAddUnitToFormation(container, force, formation) {

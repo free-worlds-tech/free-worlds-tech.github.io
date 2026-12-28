@@ -315,6 +315,7 @@ class Unit extends DataClass {
     #tonnage;
     #skills = {};
     #props;
+    #ammoBins = [];
 
     constructor(name, bv, tonnage, props) {
         super();
@@ -325,6 +326,11 @@ class Unit extends DataClass {
         this.#skills["gunnery"] = 4;
         this.#skills["piloting"] = 5;
         this.#props = props;
+        if (this.#props && this.#props.ammo) {
+            this.#props.ammo.forEach(bin => {
+                this.#ammoBins.push(new AmmoBin(bin.type, bin.location, bin.default ? bin.default : "standard"));
+            });
+        }
     }
 
     get name() {
@@ -393,6 +399,53 @@ class Unit extends DataClass {
             return this.#skills[skill];
         }
         return 8;
+    }
+
+    get carriesAmmo() {
+        return this.#ammoBins.length > 0;
+    }
+
+    forEachAmmoBin(action) {
+        this.#ammoBins.forEach(bin => action(bin));
+    }
+
+    hasSpecial(abilityId) {
+        if (this.#props) {
+            if (this.#props.specials) {
+                return this.#props.specials.includes(abilityId);
+            }
+        }
+        return false;
+    }
+}
+
+class AmmoBin extends DataClass {
+    #type;
+    #location;
+    #assignedAmmo;
+
+    constructor(weaponType, location, ammoType) {
+        super();
+        this.#type = weaponType;
+        this.#location = location;
+        this.#assignedAmmo = ammoType;
+    }
+
+    get weaponType() {
+        return this.#type;
+    }
+
+    get location() {
+        return this.#location;
+    }
+
+    get ammoType() {
+        return this.#assignedAmmo;
+    }
+
+    set ammoType(value) {
+        this.#assignedAmmo = value;
+        this.propertyChanged("ammoType", value);
     }
 }
 

@@ -3900,3 +3900,367 @@ function getSupportStrikes() {
         { name: "Heavy Density Minefield", points: 8, type: "strike", category: "Minefield Support" },
     ];
 }
+
+function getCoreRulesWeaponInfo(weaponId){
+    switch (weaponId) {
+        case "is:ac2": return { id: weaponId, name: "AC/2", category: "is:ac", size: 2, shots: 45 };
+        case "is:ac5": return { id: weaponId, name: "AC/5", category: "is:ac", size: 5, shots: 20 };
+        case "is:ac10": return { id: weaponId, name: "AC/10", category: "is:ac", size: 10, shots: 10 };
+        case "is:ac20": return { id: weaponId, name: "AC/20", category: "is:ac", size: 20, shots: 5 };
+        case "is:antimissilesystem": return { id: weaponId, name: "AMS", category: "is:antimissilesystem", size: 1, shots: 12 };
+        case "is:apds": return { id: weaponId, name: "APDS", category: "is:antimissilesystem", size: 1, shots: 12 };
+        case "is:arrowiv": return { id: weaponId, name: "Arrow IV", category: "is:arrowiv", size: 1, shots: 5 };
+        case "is:elrm5": return { id: weaponId, name: "ELRM 5", category: "is:elrm", size: 5, shots: 18 };
+        case "is:elrm10": return { id: weaponId, name: "ELRM 10", category: "is:elrm", size: 10, shots: 9 };
+        case "is:elrm15": return { id: weaponId, name: "ELRM 15", category: "is:elrm", size: 15, shots: 6 };
+        case "is:elrm20": return { id: weaponId, name: "ELRM 20", category: "is:elrm", size: 20, shots: 4 };
+        case "is:gaussrifle": return { id: weaponId, name: "Gauss Rifle", category: "is:gaussrifle", size: 1, shots: 8 };
+        case "is:heavyflamer": return { id: weaponId, name: "Heavy Flamer", category: "is:heavyflamer", size: 1, shots: 10 };
+        case "is:heavygaussrifle": return { id: weaponId, name: "Heavy Gauss Rifle", category: "is:heavygaussrifle", size: 1, shots: 4 };
+        case "is:heavymachinegun": return { id: weaponId, name: "Heavy Machine Gun", category: "is:heavymachinegun", size: 1, shots: 100 };
+        case "is:heavymachinegun:halfton": return { id: weaponId, name: "Heavy Machine Gun", category: "is:heavymachinegun", size: 1, shots: 50 };
+        case "is:heavyrifle": return { id: weaponId, name: "Heavy Rifle", category: "is:rifle", size: 1, shots: 6 };
+        case "is:improvedheavygaussrifle": return { id: weaponId, name: "Improved Heavy Gauss Rifle", category: "is:heavygaussrifle", size: 1, shots: 4 };
+        case "is:inarc": return { id: weaponId, name: "iNarc", category: "is:inarc", size: 1, shots: 4 };
+        case "is:lac2": return { id: weaponId, name: "Light AC/2", category: "is:lac", size: 2, shots: 45 };
+        case "is:lac5": return { id: weaponId, name: "Light AC/5", category: "is:lac", size: 5, shots: 20 };
+        case "is:lb2xac": return { id: weaponId, name: "LB 2-X AC", category: "is:lbxac", size: 2, shots: 45 };
+        case "is:lb5xac": return { id: weaponId, name: "LB 5-X AC", category: "is:lbxac", size: 5, shots: 20 };
+        case "is:lb10xac": return { id: weaponId, name: "LB 10-X AC", category: "is:lbxac", size: 10, shots: 10 };
+        case "is:lb20xac": return { id: weaponId, name: "LB 20-X AC", category: "is:lbxac", size: 20, shots: 5 };
+        case "is:lightgaussrifle": return { id: weaponId, name: "Light Gauss Rifle", category: "is:lightgaussrifle", size: 1, shots: 16 };
+        case "is:lightmachinegun": return { id: weaponId, name: "Light Machine Gun", category: "is:lightmachinegun", size: 1, shots: 200 };
+        case "is:lightmachinegun:halfton": return { id: weaponId, name: "Light Machine Gun", category: "is:lightmachinegun", size: 1, shots: 100 };
+        case "is:lightrifle": return { id: weaponId, name: "Light Rifle", category: "is:rifle", size: 1, shots: 18 };
+        case "is:longtomcannon": return { id: weaponId, name: "Long Tom Cannon", category: "is:artillerycannon", size: 1, shots: 5 };
+        case "is:lrm5": return { id: weaponId, name: "LRM 5", category: "is:lrm", size: 5, shots: 24 };
+        case "is:lrm10": return { id: weaponId, name: "LRM 10", category: "is:lrm", size: 10, shots: 12 };
+        case "is:lrm15": return { id: weaponId, name: "LRM 15", category: "is:lrm", size: 15, shots: 8 };
+        case "is:lrm20": return { id: weaponId, name: "LRM 20", category: "is:lrm", size: 20, shots: 6 };
+        case "is:lrm5:os": return { id: weaponId, name: "LRM 5 (OS)", category: "is:lrm", size: 5, shots: 1 };
+        case "is:lrm10:os": return { id: weaponId, name: "LRM 10 (OS)", category: "is:lrm", size: 10, shots: 1 };
+        case "is:lrm15:os": return { id: weaponId, name: "LRM 15 (OS)", category: "is:lrm", size: 15, shots: 1 };
+        case "is:lrm20:os": return { id: weaponId, name: "LRM 20 (OS)", category: "is:lrm", size: 20, shots: 1 };
+        case "is:lrt5": return { id: weaponId, name: "LRT 5", category: "is:lrt", size: 5, shots: 24 };
+        case "is:lrt10": return { id: weaponId, name: "LRT 10", category: "is:lrt", size: 10, shots: 12 };
+        case "is:lrt15": return { id: weaponId, name: "LRT 15", category: "is:lrt", size: 15, shots: 8 };
+        case "is:lrt20": return { id: weaponId, name: "LRT 20", category: "is:lrt", size: 20, shots: 6 };
+        case "is:lrt5:os": return { id: weaponId, name: "LRT 5 (OS)", category: "is:lrt", size: 5, shots: 1 };
+        case "is:lrt10:os": return { id: weaponId, name: "LRT 10 (OS)", category: "is:lrt", size: 10, shots: 1 };
+        case "is:lrt15:os": return { id: weaponId, name: "LRT 15 (OS)", category: "is:lrt", size: 15, shots: 1 };
+        case "is:lrt20:os": return { id: weaponId, name: "LRT 20 (OS)", category: "is:lrt", size: 20, shots: 1 };
+        case "is:machinegun": return { id: weaponId, name: "Machine Gun", category: "is:machinegun", size: 1, shots: 200 };
+        case "is:machinegun:halfton": return { id: weaponId, name: "Machine Gun", category: "is:machinegun", size: 1, shots: 100 };
+        case "is:magshot": return { id: weaponId, name: "Magshot Gauss Rifle", category: "is:magshot", size: 1, shots: 50 };
+        case "is:mediumrifle": return { id: weaponId, name: "Medium Rifle", category: "is:rifle", size: 1, shots: 9 };
+        case "is:mml3": return { id: weaponId, name: "MML 3", category: "is:mml", size: 3, shots: 40 };
+        case "is:mml5": return { id: weaponId, name: "MML 5", category: "is:mml", size: 5, shots: 24 };
+        case "is:mml7": return { id: weaponId, name: "MML 7", category: "is:mml", size: 7, shots: 17 };
+        case "is:mml9": return { id: weaponId, name: "MML 9", category: "is:mml", size: 9, shots: 13 };
+        case "is:mrm10": return { id: weaponId, name: "MRM 10", category: "is:mrm", size: 10, shots: 24 };
+        case "is:mrm20": return { id: weaponId, name: "MRM 20", category: "is:mrm", size: 20, shots: 12 };
+        case "is:mrm30": return { id: weaponId, name: "MRM 30", category: "is:mrm", size: 30, shots: 8 };
+        case "is:mrm40": return { id: weaponId, name: "MRM 40", category: "is:mrm", size: 40, shots: 6 };
+        case "is:narc": return { id: weaponId, name: "Narc", category: "is:narc", size: 1, shots: 6 };
+        case "is:narc:os": return { id: weaponId, name: "Narc (OS)", category: "is:narc", size: 1, shots: 1 };
+        case "is:nlrm5": return { id: weaponId, name: "Enhanced LRM 5", category: "is:nlrm", size: 5, shots: 24 };
+        case "is:nlrm10": return { id: weaponId, name: "Enhanced LRM 10", category: "is:nlrm", size: 10, shots: 12 };
+        case "is:nlrm15": return { id: weaponId, name: "Enhanced LRM 15", category: "is:nlrm", size: 15, shots: 8 };
+        case "is:nlrm20": return { id: weaponId, name: "Enhanced LRM 20", category: "is:nlrm", size: 20, shots: 6 };
+        case "is:plasmarifle": return { id: weaponId, name: "Plasma Rifle", category: "is:plasmarifle", size: 1, shots: 10 };
+        case "is:rac2": return { id: weaponId, name: "Rotary AC/2", category: "is:rac", size: 2, shots: 45 };
+        case "is:rac5": return { id: weaponId, name: "Rotary AC/5", category: "is:rac", size: 5, shots: 20 };
+        case "is:silverbullet": return { id: weaponId, name: "Silver Bullet Gauss", category: "is:silverbullet", size: 1, shots: 8 };
+        case "is:snipercannon": return { id: weaponId, name: "Sniper Cannon", category: "is:artillerycannon", size: 1, shots: 10 };
+        case "is:srm2": return { id: weaponId, name: "SRM 2", category: "is:srm", size: 2, shots: 50 };
+        case "is:srm4": return { id: weaponId, name: "SRM 4", category: "is:srm", size: 4, shots: 25 };
+        case "is:srm6": return { id: weaponId, name: "SRM 6", category: "is:srm", size: 6, shots: 15 };
+        case "is:srm2:os": return { id: weaponId, name: "SRM 2 (OS)", category: "is:srm", size: 2, shots: 1 };
+        case "is:srm4:os": return { id: weaponId, name: "SRM 4 (OS)", category: "is:srm", size: 4, shots: 1 };
+        case "is:srm6:os": return { id: weaponId, name: "SRM 6 (OS)", category: "is:srm", size: 6, shots: 1 };
+        case "is:srt2": return { id: weaponId, name: "SRT 2", category: "is:srt", size: 2, shots: 50 };
+        case "is:srt4": return { id: weaponId, name: "SRT 4", category: "is:srt", size: 4, shots: 25 };
+        case "is:srt6": return { id: weaponId, name: "SRT 6", category: "is:srt", size: 6, shots: 15 };
+        case "is:srt2:os": return { id: weaponId, name: "SRT 2 (OS)", category: "is:srt", size: 2, shots: 1 };
+        case "is:srt4:os": return { id: weaponId, name: "SRT 4 (OS)", category: "is:srt", size: 4, shots: 1 };
+        case "is:srt6:os": return { id: weaponId, name: "SRT 6 (OS)", category: "is:srt", size: 6, shots: 1 };
+        case "is:streaksrm2": return { id: weaponId, name: "Streak SRM 2", category: "is:streaksrm", size: 2, shots: 50 };
+        case "is:streaksrm4": return { id: weaponId, name: "Streak SRM 4", category: "is:streaksrm", size: 4, shots: 25 };
+        case "is:streaksrm6": return { id: weaponId, name: "Streak SRM 6", category: "is:streaksrm", size: 6, shots: 15 };
+        case "is:streaksrm2:os": return { id: weaponId, name: "Streak SRM 2 (OS)", category: "is:streaksrm", size: 2, shots: 1 };
+        case "is:streaksrm4:os": return { id: weaponId, name: "Streak SRM 4 (OS)", category: "is:streaksrm", size: 4, shots: 1 };
+        case "is:streaksrm6:os": return { id: weaponId, name: "Streak SRM 6 (OS)", category: "is:streaksrm", size: 6, shots: 1 };
+        case "is:thumpercannon": return { id: weaponId, name: "Thumper Cannon", category: "is:artillerycannon", size: 1, shots: 20 };
+        case "is:thunderbolt5": return { id: weaponId, name: "Thunderbolt 5", category: "is:thunderbolt", size: 5, shots: 12 };
+        case "is:thunderbolt10": return { id: weaponId, name: "Thunderbolt 10", category: "is:thunderbolt", size: 10, shots: 6 };
+        case "is:thunderbolt15": return { id: weaponId, name: "Thunderbolt 15", category: "is:thunderbolt", size: 15, shots: 4 };
+        case "is:thunderbolt20": return { id: weaponId, name: "Thunderbolt 20", category: "is:thunderbolt", size: 20, shots: 3 };
+        case "is:ultraac2": return { id: weaponId, name: "Ultra AC/2", category: "is:ultraac", size: 2, shots: 45 };
+        case "is:ultraac5": return { id: weaponId, name: "Ultra AC/5", category: "is:ultraac", size: 5, shots: 20 };
+        case "is:ultraac10": return { id: weaponId, name: "Ultra AC/10", category: "is:ultraac", size: 10, shots: 10 };
+        case "is:ultraac20": return { id: weaponId, name: "Ultra AC/20", category: "is:ultraac", size: 20, shots: 5 };
+        case "clan:antimissilesystem": return { id: weaponId, name: "AMS", category: "clan:antimissilesystem", size: 1, shots: 24 };
+        case "clan:apgaussrifle": return { id: weaponId, name: "AP Gauss Rifle", category: "clan:apgaussrifle", size: 1, shots: 40 };
+        case "clan:arrowiv": return { id: weaponId, name: "Arrow IV", category: "clan:arrowiv", size: 1, shots: 5 };
+        case "clan:atm3": return { id: weaponId, name: "ATM 3", category: "clan:atm", size: 3, shots: 20 };
+        case "clan:atm6": return { id: weaponId, name: "ATM 6", category: "clan:atm", size: 6, shots: 10 };
+        case "clan:atm9": return { id: weaponId, name: "ATM 9", category: "clan:atm", size: 9, shots: 7 };
+        case "clan:atm12": return { id: weaponId, name: "ATM 12", category: "clan:atm", size: 12, shots: 5 };
+        case "clan:gaussrifle": return { id: weaponId, name: "Gauss Rifle", category: "clan:gaussrifle", size: 1, shots: 8 };
+        case "clan:hag20": return { id: weaponId, name: "HAG 20", category: "clan:hag", size: 20, shots: 6 };
+        case "clan:hag30": return { id: weaponId, name: "HAG 30", category: "clan:hag", size: 30, shots: 4 };
+        case "clan:hag40": return { id: weaponId, name: "HAG 40", category: "clan:hag", size: 40, shots: 3 };
+        case "clan:heavyflamer": return { id: weaponId, name: "Heavy Flamer", category: "clan:heavyflamer", size: 1, shots: 10 };
+        case "clan:heavymachinegun": return { id: weaponId, name: "Heavy Machine Gun", category: "clan:heavymachinegun", size: 1, shots: 100 };
+        case "clan:heavymachinegun:halfton": return { id: weaponId, name: "Heavy Machine Gun", category: "clan:heavymachinegun", size: 1, shots: 50 };
+        case "clan:largechemlaser": return { id: weaponId, name: "Large Chemical Laser", category: "clan:chemlaser", size: 1, shots: 10 };
+        case "clan:lb2xac": return { id: weaponId, name: "LB 2-X AC", category: "clan:lbxac", size: 2, shots: 45 };
+        case "clan:lb5xac": return { id: weaponId, name: "LB 5-X AC", category: "clan:lbxac", size: 5, shots: 20 };
+        case "clan:lb10xac": return { id: weaponId, name: "LB 10-X AC", category: "clan:lbxac", size: 10, shots: 10 };
+        case "clan:lb20xac": return { id: weaponId, name: "LB 20-X AC", category: "clan:lbxac", size: 20, shots: 5 };
+        case "clan:lightmachinegun": return { id: weaponId, name: "Light Machine Gun", category: "clan:lightmachinegun", size: 1, shots: 200 };
+        case "clan:lightmachinegun:halfton": return { id: weaponId, name: "Light Machine Gun", category: "clan:lightmachinegun", size: 1, shots: 100 };
+        case "clan:longtomcannon": return { id: weaponId, name: "Long Tom Cannon", category: "clan:artillerycannon", size: 1, shots: 5 };
+        case "clan:lrm5": return { id: weaponId, name: "LRM 5", category: "clan:lrm", size: 5, shots: 24 };
+        case "clan:lrm10": return { id: weaponId, name: "LRM 10", category: "clan:lrm", size: 10, shots: 12 };
+        case "clan:lrm15": return { id: weaponId, name: "LRM 15", category: "clan:lrm", size: 15, shots: 8 };
+        case "clan:lrm20": return { id: weaponId, name: "LRM 20", category: "clan:lrm", size: 20, shots: 6 };
+        case "clan:lrm5:os": return { id: weaponId, name: "LRM 5 (OS)", category: "clan:lrm", size: 5, shots: 1 };
+        case "clan:lrm10:os": return { id: weaponId, name: "LRM 10 (OS)", category: "clan:lrm", size: 10, shots: 1 };
+        case "clan:lrm15:os": return { id: weaponId, name: "LRM 15 (OS)", category: "clan:lrm", size: 15, shots: 1 };
+        case "clan:lrm20:os": return { id: weaponId, name: "LRM 20 (OS)", category: "clan:lrm", size: 20, shots: 1 };
+        case "clan:lrt5": return { id: weaponId, name: "LRT 5", category: "clan:lrt", size: 5, shots: 24 };
+        case "clan:lrt10": return { id: weaponId, name: "LRT 10", category: "clan:lrt", size: 10, shots: 12 };
+        case "clan:lrt15": return { id: weaponId, name: "LRT 15", category: "clan:lrt", size: 15, shots: 8 };
+        case "clan:lrt20": return { id: weaponId, name: "LRT 20", category: "clan:lrt", size: 20, shots: 6 };
+        case "clan:lrt5:os": return { id: weaponId, name: "LRT 5 (OS)", category: "clan:lrt", size: 5, shots: 1 };
+        case "clan:lrt10:os": return { id: weaponId, name: "LRT 10 (OS)", category: "clan:lrt", size: 10, shots: 1 };
+        case "clan:lrt15:os": return { id: weaponId, name: "LRT 15 (OS)", category: "clan:lrt", size: 15, shots: 1 };
+        case "clan:lrt20:os": return { id: weaponId, name: "LRT 20 (OS)", category: "clan:lrt", size: 20, shots: 1 };
+        case "clan:machinegun": return { id: weaponId, name: "Machine Gun", category: "clan:machinegun", size: 1, shots: 200 };
+        case "clan:machinegun:halfton": return { id: weaponId, name: "Machine Gun", category: "clan:machinegun", size: 1, shots: 100 };
+        case "clan:mediumchemlaser": return { id: weaponId, name: "Medium Chemical Laser", category: "clan:chemlaser", size: 1, shots: 30 };
+        case "clan:narc": return { id: weaponId, name: "Narc", category: "clan:narc", size: 1, shots: 6 };
+        case "clan:narc:os": return { id: weaponId, name: "Narc (OS)", category: "clan:narc", size: 1, shots: 1 };
+        case "clan:plasmacannon": return { id: weaponId, name: "Plasma Cannon", category: "clan:plasmacannon", size: 1, shots: 10 };
+        case "clan:protomechac2": return { id: weaponId, name: "ProtoMech AC/2", category: "clan:pac", size: 2, shots: 40 };
+        case "clan:protomechac4": return { id: weaponId, name: "ProtoMech AC/4", category: "clan:pac", size: 4, shots: 20 };
+        case "clan:protomechac8": return { id: weaponId, name: "ProtoMech AC/8", category: "clan:pac", size: 8, shots: 10 };
+        case "clan:rac2": return { id: weaponId, name: "Rotary AC/2", category: "clan:rac", size: 2, shots: 45 };
+        case "clan:rac5": return { id: weaponId, name: "Rotary AC/5", category: "clan:rac", size: 5, shots: 20 };
+        case "clan:smallchemlaser": return { id: weaponId, name: "Small Chemical Laser", category: "clan:chemlaser", size: 1, shots: 60 };
+        case "clan:snipercannon": return { id: weaponId, name: "Sniper Cannon", category: "clan:artillerycannon", size: 1, shots: 10 };
+        case "clan:srm2": return { id: weaponId, name: "SRM 2", category: "clan:srm", size: 2, shots: 50 };
+        case "clan:srm4": return { id: weaponId, name: "SRM 4", category: "clan:srm", size: 4, shots: 25 };
+        case "clan:srm6": return { id: weaponId, name: "SRM 6", category: "clan:srm", size: 6, shots: 15 };
+        case "clan:srm2:os": return { id: weaponId, name: "SRM 2 (OS)", category: "clan:srm", size: 2, shots: 1 };
+        case "clan:srm4:os": return { id: weaponId, name: "SRM 4 (OS)", category: "clan:srm", size: 4, shots: 1 };
+        case "clan:srm6:os": return { id: weaponId, name: "SRM 6 (OS)", category: "clan:srm", size: 6, shots: 1 };
+        case "clan:srt2": return { id: weaponId, name: "SRT 2", category: "clan:srt", size: 2, shots: 50 };
+        case "clan:srt4": return { id: weaponId, name: "SRT 4", category: "clan:srt", size: 4, shots: 25 };
+        case "clan:srt6": return { id: weaponId, name: "SRT 6", category: "clan:srt", size: 6, shots: 15 };
+        case "clan:srt2:os": return { id: weaponId, name: "SRT 2 (OS)", category: "clan:srt", size: 2, shots: 1 };
+        case "clan:srt4:os": return { id: weaponId, name: "SRT 4 (OS)", category: "clan:srt", size: 4, shots: 1 };
+        case "clan:srt6:os": return { id: weaponId, name: "SRT 6 (OS)", category: "clan:srt", size: 6, shots: 1 };
+        case "clan:streaklrm5": return { id: weaponId, name: "Streak LRM 5", category: "clan:streaklrm", size: 5, shots: 24 };
+        case "clan:streaklrm10": return { id: weaponId, name: "Streak LRM 10", category: "clan:streaklrm", size: 10, shots: 12 };
+        case "clan:streaklrm15": return { id: weaponId, name: "Streak LRM 15", category: "clan:streaklrm", size: 15, shots: 8 };
+        case "clan:streaklrm20": return { id: weaponId, name: "Streak LRM 20", category: "clan:streaklrm", size: 20, shots: 6 };
+        case "clan:streaksrm2": return { id: weaponId, name: "Streak SRM 2", category: "clan:streaksrm", size: 2, shots: 50 };
+        case "clan:streaksrm4": return { id: weaponId, name: "Streak SRM 4", category: "clan:streaksrm", size: 4, shots: 25 };
+        case "clan:streaksrm6": return { id: weaponId, name: "Streak SRM 6", category: "clan:streaksrm", size: 6, shots: 15 };
+        case "clan:streaksrm2:os": return { id: weaponId, name: "Streak SRM 2 (OS)", category: "clan:streaksrm", size: 2, shots: 1 };
+        case "clan:streaksrm4:os": return { id: weaponId, name: "Streak SRM 4 (OS)", category: "clan:streaksrm", size: 4, shots: 1 };
+        case "clan:streaksrm6:os": return { id: weaponId, name: "Streak SRM 6 (OS)", category: "clan:streaksrm", size: 6, shots: 1 };
+        case "clan:thumpercannon": return { id: weaponId, name: "Thumper Cannon", category: "clan:artillerycannon", size: 1, shots: 20 };
+        case "clan:ultraac2": return { id: weaponId, name: "Ultra AC/2", category: "clan:ultraac", size: 2, shots: 45 };
+        case "clan:ultraac5": return { id: weaponId, name: "Ultra AC/5", category: "clan:ultraac", size: 5, shots: 20 };
+        case "clan:ultraac10": return { id: weaponId, name: "Ultra AC/10", category: "clan:ultraac", size: 10, shots: 10 };
+        case "clan:ultraac20": return { id: weaponId, name: "Ultra AC/20", category: "clan:ultraac", size: 20, shots: 5 };
+        default: return undefined;
+    }
+}
+
+function getCoreRulesAvailableAmmoTypeInfo(category, size) {
+    switch (category) {
+        case "is:ac":
+        case "is:lac": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "ap", name: "Armor-Piercing", shotMultiplier: 0.8 },
+                { id: "caseless", name: "Caseless", shotMultiplier: 2 },
+                { id: "flak", name: "Flak", shotMultiplier: 1 },
+                { id: "precision", name: "Precision", shotMultiplier: 0.6 }
+            ];
+        }
+        case "is:arrowiv": 
+        case "clan:arrowiv": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                // TODO: Enable once BV adjustment for TAG is ready
+                //{ id: "homing", name: "Homing", shotMultiplier: 1 },
+                { id: "inferno", name: "Inferno", shotMultiplier: 1 },
+                { id: "smoke", name: "Smoke", shotMultiplier: 1 },
+                { id: "thunder", name: "Thunder", shotMultiplier: 1 }
+            ];
+        }
+        case "is:elrm": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" }
+            ];
+        }
+        case "is:inarc": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "ecm", name: "ECM", shotMultiplier: 1 },
+                { id: "explosive", name: "Explosive", shotMultiplier: 1 },
+                { id: "haywire", name: "Haywire", shotMultiplier: 1 },
+                { id: "nemesis", name: "Nemesis", shotMultiplier: 1 }
+            ]
+        }
+        case "is:lbxac":
+        case "clan:lbxac": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "cluster", name: "Cluster", shotMultiplier: 1 }
+            ];
+        }
+        case "is:lrm": 
+        case "is:nlrm": {
+            const lrmTypes = [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" },
+                { id: "narc", name: "Narc-Equipped", shotMultiplier: 1 },
+                { id: "semiguided", name: "Semi-Guided", shotMultiplier: 1 }
+            ];
+            if (size >= 10) {
+                lrmTypes.push({ id: "thunder", name: "Thunder", shotMultiplier: 1 });
+            }
+            return lrmTypes;
+        }
+        case "is:lrt": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" }
+            ];
+        }
+        case "is:mml": {
+            return [
+                { id: "lrm", name: "LRM", shotMultiplier: 1 },
+                { id: "lrm-artemisiv", name: "LRM - Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" },
+                { id: "lrm-narc", name: "LRM - Narc-Equipped", shotMultiplier: 1 },
+                { id: "lrm-semiguided", name: "LRM - Semi-Guided", shotMultiplier: 1 },
+                { id: "srm", name: "SRM", shotMultiplier: 0.849 },
+                { id: "srm-acid", name: "SRM - Acid", shotMultiplier: 0.849 },
+                { id: "srm-artemisiv", name: "SRM - Artemis IV-Equipped", shotMultiplier: 0.849, requirement: "artemisiv" },
+                { id: "srm-inferno", name: "SRM - Inferno", shotMultiplier: 0.849 },
+                { id: "srm-narc", name: "SRM - Narc-Equipped", shotMultiplier: 0.849 }
+            ];
+        }
+        case "is:narc": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "explosive", name: "Explosive", shotMultiplier: 1 }
+            ]
+        }
+        case "is:rac": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "caseless", name: "Caseless", shotMultiplier: 2 }
+            ];
+        }
+        case "is:srm": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "acid", name: "Acid", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" },
+                { id: "inferno", name: "Inferno", shotMultiplier: 1 },
+                { id: "narc", name: "Narc-Equipped", shotMultiplier: 1 }
+            ];
+        }
+        case "is:srt": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" }
+            ];
+        }
+        case "is:thunderbolt": {
+            const thunderboltTypes = [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "narc", name: "Narc-Equipped", shotMultiplier: 1 },
+                { id: "semiguided", name: "Semi-Guided", shotMultiplier: 1 }
+            ];
+            if (size >= 10) {
+                thunderboltTypes.push({ id: "thunder", name: "Thunder", shotMultiplier: 1 });
+            }
+            return thunderboltTypes;
+        }
+        case "clan:atm": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "er", name: "Extended-Range", shotMultiplier: 1 },
+                { id: "he", name: "High-Explosive", shotMultiplier: 1 }
+            ];
+        }
+        case "clan:lrm": {
+            const lrmTypes = [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" },
+                { id: "artemisv", name: "Artemis V-Equipped", shotMultiplier: 1, requirement: "artemisv" },
+                { id: "narc", name: "Narc-Equipped", shotMultiplier: 1 }
+            ];
+            if (size >= 10) {
+                lrmTypes.push({ id: "thunder", name: "Thunder", shotMultiplier: 1 });
+            }
+            return lrmTypes;
+        }
+        case "clan:lrt": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" },
+                { id: "artemisv", name: "Artemis V-Equipped", shotMultiplier: 1, requirement: "artemisv" }
+            ];
+        }
+        case "clan:pac": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "ap", name: "Armor-Piercing", shotMultiplier: 0.8 },
+                { id: "flak", name: "Flak", shotMultiplier: 1 }
+            ];
+        }
+        case "clan:srm": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" },
+                { id: "artemisv", name: "Artemis V-Equipped", shotMultiplier: 1, requirement: "artemisv" },
+                { id: "inferno", name: "Inferno", shotMultiplier: 1 },
+                { id: "narc", name: "Narc-Equipped", shotMultiplier: 1 }
+            ];
+        }
+        case "clan:srt": {
+            return [
+                { id: "standard", name: "Standard", shotMultiplier: 1 },
+                { id: "artemisiv", name: "Artemis IV-Equipped", shotMultiplier: 1, requirement: "artemisiv" },
+                { id: "artemisv", name: "Artemis V-Equipped", shotMultiplier: 1, requirement: "artemisv" }
+            ];
+        }
+        default: return [
+            { id: "standard", name: "Standard", shotMultiplier: 1 }
+        ];
+    }
+}
+
+function getCoreRulesAvailableAmmoTypesForWeaponId(weaponId) {
+    const weaponInfo = getCoreRulesWeaponInfo(weaponId);
+    if (weaponInfo === undefined) {
+        return undefined;
+    }
+    const ammoTypeInfo = getCoreRulesAvailableAmmoTypeInfo(weaponInfo.category, weaponInfo.size);
+    const rv = [];
+    ammoTypeInfo.forEach(ammoType => {
+        const numberOfShots = Math.floor(weaponInfo.shots * ammoType.shotMultiplier);
+        rv.push({ id: ammoType.id, name: `${ammoType.name} (${numberOfShots})`, requirement: ammoType.requirement });
+    });
+    return rv;
+}
