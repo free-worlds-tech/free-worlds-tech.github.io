@@ -115,6 +115,24 @@ function createToolbar(commands) {
     return toolbar;
 }
 
+function createSkillSelect(unit, skill) {
+    const select = document.createElement("select");
+    for (skillLevel = 0; skillLevel <= 8; skillLevel++) {
+        const option = document.createElement("option");
+        option.value = `${skillLevel}`;
+        option.innerText = `${skillLevel}`;
+        if (skillLevel == unit[skill]) {
+            option.selected = true;
+        }
+        select.appendChild(option);
+    }
+    select.addEventListener("change", () => {
+        const level = Number.parseInt(select.value);
+        unit[skill] = level;
+    });
+    return select;
+}
+
 function createFormationSummary(force, formation, detailsPane) {
     const details = document.createElement("details");
     details.open = true;
@@ -258,7 +276,25 @@ function showUnitProperties(container, unit) {
     header.innerText = `${unit.name} Properties`;
     container.appendChild(header);
 
-    // TODO: Tonnage, Base BV, Adjusted BV, Gunnery, Piloting...
+    // TODO: Tonnage, Base BV, Adjusted BV...
+
+    const gunneryLabel = document.createElement("label");
+    gunneryLabel.innerText = "Gunnery";
+    gunneryLabel.htmlFor = "gunnery-select";
+    container.appendChild(gunneryLabel);
+
+    const gunnerySelect = createSkillSelect(unit, "gunnery");
+    gunnerySelect.id = "gunnery-select";
+    container.appendChild(gunnerySelect);
+
+    const pilotingLabel = document.createElement("label");
+    pilotingLabel.innerText = "Piloting";
+    pilotingLabel.htmlFor = "piloting-select";
+    container.appendChild(pilotingLabel);
+
+    const pilotingSelect = createSkillSelect(unit, "piloting");
+    pilotingSelect.id = "piloting-select";
+    container.appendChild(pilotingSelect);
 }
 
 function showAddUnitToFormation(container, formation) {
@@ -296,6 +332,7 @@ function showAddUnitToFormation(container, formation) {
         let moreAvailable = false;
 
         let searchParams = new URLSearchParams();
+        searchParams.append("type", "bm");
         if (query.length > 0) {
             searchParams.append("name", query);
         }
@@ -341,7 +378,7 @@ function showAddUnitToFormation(container, formation) {
                         unitRow.appendChild(unitName);
 
                         const searchResultCommands = [
-                            { icon: "add", tooltip: "Add Unit", action: () => {
+                            { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: () => {
                                 const newUnit = new Unit(matchingUnit.name, matchingUnit.bv, matchingUnit.tonnage);
                                 formation.addUnit(newUnit);
                             }}
@@ -450,7 +487,6 @@ function showDeleteUnitConfirmation(container, formation, unit) {
         { name: "Enforcer ENF-6M", bv: 1460, tonnage: 50, gunnery: 3, piloting: 4 },
         { name: "Jackalope JLP-KA", bv: 1488, tonnage: 30, gunnery: 3, piloting: 4 },
         { name: "Shadow Hawk IIC", bv: 1732, tonnage: 45, gunnery: 4, piloting: 4 },
-        { name: "Panther PNT-13K", bv: 996, tonnage: 35, gunnery: 4, piloting: 5 },
         { name: "Panther PNT-13K", bv: 996, tonnage: 35, gunnery: 4, piloting: 5 }
     ].forEach(unit => {
         const testUnit = new Unit(unit.name, unit.bv, unit.tonnage);
