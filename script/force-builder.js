@@ -385,7 +385,8 @@ function showFormationProperties(container, formation) {
 }
 
 function showNewFormationProperties(container, force) {
-    const newFormation = new Formation("Additional Formation");
+    const formationName = `Formation ${force.formationCount + 1}`;
+    const newFormation = new Formation(formationName);
     force.addFormation(newFormation);
 
     showFormationProperties(container, newFormation);
@@ -395,10 +396,23 @@ function showUnitProperties(container, unit) {
     container.innerHTML = "";
 
     const header = document.createElement("h3");
-    header.innerText = `${unit.name} Properties`;
+    bindElementText(header, unit, "name", value => {
+        return `${value} Properties`;
+    });
     container.appendChild(header);
 
     // TODO: Tonnage, Base BV, Adjusted BV...
+
+    const nicknameLabel = document.createElement("label");
+    nicknameLabel.innerText = "Nickname";
+    nicknameLabel.htmlFor = "nickname-input";
+    container.appendChild(nicknameLabel);
+
+    const nicknameInput = document.createElement("input");
+    nicknameInput.type = "text";
+    nicknameInput.id = "nickname-input";
+    bindPropertyToInput(nicknameInput, unit, "nickname", "");
+    container.appendChild(nicknameInput);
 
     const gunneryLabel = document.createElement("label");
     gunneryLabel.innerText = "Gunnery";
@@ -417,6 +431,10 @@ function showUnitProperties(container, unit) {
     const pilotingSelect = createSkillSelect(unit, "piloting");
     pilotingSelect.id = "piloting-select";
     container.appendChild(pilotingSelect);
+
+    const properties = document.createElement("pre");
+    properties.innerText = JSON.stringify(unit.props, null, 2);
+    container.appendChild(properties);
 }
 
 function showAddUnitToFormation(container, force, formation) {
@@ -443,7 +461,7 @@ function showAddUnitToFormation(container, force, formation) {
 
     const filterDetails = document.createElement("details");
     const filterSummary = document.createElement("summary");
-    filterSummary.innerText = "Advanced Filters";
+    filterSummary.innerText = "Search Filters";
     filterDetails.appendChild(filterSummary);
 
     const filterForm = document.createElement("div");
@@ -542,7 +560,7 @@ function showAddUnitToFormation(container, force, formation) {
 
                         const searchResultCommands = [
                             { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: () => {
-                                const newUnit = new Unit(matchingUnit.name, matchingUnit.bv, matchingUnit.tonnage);
+                                const newUnit = new Unit(matchingUnit.name, matchingUnit.bv, matchingUnit.tonnage, matchingUnit);
                                 formation.addUnit(newUnit);
                             }}
                         ];
@@ -668,7 +686,7 @@ function showDeleteUnitConfirmation(container, formation, unit) {
 
 (function () {
     const force = new Force();
-    force.name = "Charming Crocodiles";
+    /*force.name = "Charming Crocodiles";
     force.era = "ilclan";
     force.faction = "mercenary";
 
@@ -685,7 +703,14 @@ function showDeleteUnitConfirmation(container, formation, unit) {
         testUnit.setSkill("gunnery", unit.gunnery);
         testUnit.setSkill("piloting", unit.piloting);
         defaultFormation.addUnit(testUnit);
-    });
+    });*/
+
+    force.name = "BattleTech Force";
+    force.era = "any";
+    force.faction = "any";
+
+    const formation1 = new Formation("Formation 1");
+    force.addFormation(formation1);
 
     initializeInterface(force);
 })();

@@ -167,6 +167,7 @@ class Force extends DataClass {
         formation.addPropertyObserver("unitCount", () => this.propertyChanged("unitCount", this.unitCount));
 
         this.propertyChanged("formations", { add: formation });
+        this.propertyChanged("formationCount", this.formationCount);
     }
 
     removeFormation(formation) {
@@ -177,6 +178,7 @@ class Force extends DataClass {
         this.propertyChanged("unitCount", this.unitCount);
 
         this.propertyChanged("formations", { remove: formation });
+        this.propertyChanged("formationCount", this.formationCount);
     }
 
     forEachFormation(action) {
@@ -231,6 +233,10 @@ class Force extends DataClass {
             }
         });
         return count;
+    }
+
+    get formationCount() {
+        return this.#formations.length;
     }
 
     get battlefieldSupportPoints() {
@@ -304,21 +310,39 @@ class Formation extends DataClass {
 
 class Unit extends DataClass {
     #name;
+    #nickname;
     #baseBV;
     #tonnage;
     #skills = {};
+    #props;
 
-    constructor(name, bv, tonnage) {
+    constructor(name, bv, tonnage, props) {
         super();
         this.#name = name;
+        this.#nickname = "";
         this.#baseBV = bv;
         this.#tonnage = tonnage;
         this.#skills["gunnery"] = 4;
         this.#skills["piloting"] = 5;
+        this.#props = props;
     }
 
     get name() {
+        if (this.#nickname.length > 0) {
+            return `"${this.#nickname}" ${this.#name}`;
+        }
         return this.#name;
+    }
+
+    get nickname() {
+        return this.#nickname;
+    }
+
+    set nickname(value) {
+        this.#nickname = value;
+
+        this.propertyChanged("nickname", value);
+        this.propertyChanged("name", this.name);
     }
 
     get baseBV() {
@@ -351,6 +375,10 @@ class Unit extends DataClass {
 
     set piloting(value) {
         this.setSkill("piloting", value);
+    }
+
+    get props() {
+        return this.#props;
     }
 
     setSkill(skill, rating) {
