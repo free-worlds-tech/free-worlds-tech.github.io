@@ -107,14 +107,26 @@ function initializeInterface(force) {
     supportDetails.appendChild(supportSummary);
 
     const supportCommands = [
-        { icon: "destruction", tooltip: "Add Strike", disabled: true, command: () => {} },
-        { icon: "local_shipping", tooltip: "Add Asset", disabled: true, command: () => {} },
-        { icon: "travel", tooltip: "Add Air Asset", disabled: true, command: () => {} }
+        { icon: "destruction", tooltip: "Add Strike", action: () => showAddSupportStrike(detailsPane, force) },
+        { icon: "local_shipping", tooltip: "Add Asset", disabled: true, action: () => {} },
+        { icon: "travel", tooltip: "Add Air Asset", disabled: true, action: () => {} }
     
     ];
     const supportToolbar = createToolbar(supportCommands);
     supportDetails.appendChild(supportToolbar);
+
+    const supportTable = document.createElement("div");
+    supportTable.classList.add("table");
+    supportDetails.appendChild(supportTable);
+
     forceSummary.appendChild(supportDetails);
+
+    force.addPropertyObserver("support", e => {
+        if (e.add != undefined) {
+            const supportRow = createSupportSummaryRow(force, e.add, detailsPane);
+            supportTable.appendChild(supportRow);
+        }
+    });
  
     showForceProperties(detailsPane, force);
 }
@@ -327,6 +339,29 @@ function createUnitSummaryRow(formation, unit, detailsPane) {
     const unitToolbar = createToolbar(unitCommands);
     unitRow.appendChild(unitToolbar);
     return unitRow;
+}
+
+function createSupportSummaryRow(force, support, detailsPane) {
+    const supportRow = document.createElement("div");
+    supportRow.classList.add("content-and-tools");
+
+    const supportSummary = document.createElement("div");
+    const supportName = document.createElement("div");
+    supportName.innerText = support.name;
+    supportSummary.appendChild(supportName);
+    const supportInfo = document.createElement("div");
+    supportInfo.classList.add("minor");
+    supportInfo.innerText = `${support.supportType} • ${support.points} BSP`;
+    supportSummary.appendChild(supportInfo);
+    supportRow.appendChild(supportSummary);
+
+    const supportCommands = [
+        { icon: "edit_note", tooltip: "Support Properties", disabled: true, action: () => {} },
+        { icon: "delete", tooltip: "Delete Support", disabled: true, action: () => {} }
+    ];
+    const supportToolbar = createToolbar(supportCommands);
+    supportRow.appendChild(supportToolbar);
+    return supportRow;
 }
 
 function showForceProperties(container, force) {
@@ -667,6 +702,54 @@ function showAddUnitToFormation(container, force, formation) {
             search(searchInput.value, getSearchFilters());
         }
     });
+}
+
+function showAddSupportStrike(container, force) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    header.innerText = "Add Support Strike";
+    container.appendChild(header);
+
+    const searchResults = document.createElement("div");
+    searchResults.classList.add("table");
+    container.appendChild(searchResults);
+
+    function showAvailableStrikes() {
+        const knownStrikes = knownSupportStrikes;
+
+        knownStrikes.forEach((strike) => {
+            const strikeRow = document.createElement("div");
+            strikeRow.classList.add("content-and-tools");
+            strikeRow.style.paddingRight = "0.5rem";
+            strikeRow.style.paddingLeft = "0.5rem";
+
+            const strikeSummary = document.createElement("div");
+            strikeRow.appendChild(strikeSummary);
+
+            const strikeName = document.createElement("div");
+            strikeName.innerText = strike.name;
+            strikeSummary.appendChild(strikeName);
+
+            const strikeInfo = document.createElement("div");
+            strikeInfo.classList.add("minor");
+            strikeInfo.innerText = `${strike.subtype} • ${strike.bsp} BSP`;
+            strikeSummary.appendChild(strikeInfo);
+
+            const strikeResultCommands = [
+                { icon: "add", tooltip: "Add Strike", action: () => {
+                    const newStrike = new BattlefieldSupportElement(strike.name, strike.bsp, strike.subtype);
+                    force.addSupport(newStrike);
+                }}
+            ];
+            const strikeResultToolbar = createToolbar(strikeResultCommands);
+            strikeRow.appendChild(strikeResultToolbar);
+
+            searchResults.appendChild(strikeRow);
+        });
+    }
+
+    showAvailableStrikes();
 }
 
 function showDeleteFormationConfirmation(container, force, formation) {
