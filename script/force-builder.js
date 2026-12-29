@@ -450,7 +450,38 @@ function showUnitProperties(container, unit) {
     });
     container.appendChild(header);
 
-    // TODO: Tonnage, Base BV, Adjusted BV...
+    const unitType = document.createElement("p");
+    const unitTypeLabel = document.createElement("strong");
+    unitTypeLabel.innerText = "Type: ";
+    unitType.appendChild(unitTypeLabel);
+    const unitTypeLink = document.createElement("a");
+    unitTypeLink.href = `./unit-digest/${unit.id}.htm`;
+    unitTypeLink.target = "_blank";
+    unitTypeLink.innerText = unit.baseName;
+    unitType.appendChild(unitTypeLink);
+    container.appendChild(unitType);
+
+    const unitRole = document.createElement("p");
+    const unitRoleLabel = document.createElement("strong");
+    unitRoleLabel.innerText = "Role: ";
+    unitRole.appendChild(unitRoleLabel);
+    const unitRoleName = document.createElement("span");
+    unitRoleName.innerText = unit.role ? unit.role : "Undefined";
+    unitRole.appendChild(unitRoleName);
+    container.appendChild(unitRole);
+
+    const unitTonnage = document.createElement("p");
+    const unitTonnageLabel = document.createElement("strong");
+    unitTonnageLabel.innerText = "Tonnage: ";
+    unitTonnage.appendChild(unitTonnageLabel);
+    const unitTonnageValue = document.createElement("span");
+    unitTonnageValue.innerText = unit.tonnage;
+    unitTonnage.appendChild(unitTonnageValue);
+    container.appendChild(unitTonnage);
+
+    // TODO: Base BV
+    // TODO: Adjusted BV
+    // TODO: Matches force availability?
 
     const nicknameLabel = document.createElement("label");
     nicknameLabel.innerText = "Nickname";
@@ -541,7 +572,7 @@ function showUnitProperties(container, unit) {
         });
     }
 
-    // Include JSON unit props
+    // DEBUG: Include JSON unit props
     /*const properties = document.createElement("pre");
     properties.innerText = JSON.stringify(unit.props, null, 2);
     container.appendChild(properties);*/
@@ -732,6 +763,10 @@ function showAddUnitToFormation(container, force, formation) {
                         unitRow.appendChild(unitSummary);
 
                         const searchResultCommands = [
+                            { icon: "description", tooltip: "Open Unit Summary", action: () => {
+                                const unitUrl = `./unit-digest/${matchingUnit.id}.htm`;
+                                window.open(unitUrl, "_blank");
+                            }},
                             { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: () => {
                                 const newUnit = new Unit(matchingUnit.name, matchingUnit.bv, matchingUnit.tonnage, matchingUnit);
                                 formation.addUnit(newUnit);

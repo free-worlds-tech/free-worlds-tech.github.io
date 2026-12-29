@@ -342,6 +342,10 @@ class Unit extends DataClass {
         return this.#name;
     }
 
+    get baseName() {
+        return this.#name;
+    }
+
     get nickname() {
         return this.#nickname;
     }
@@ -418,6 +422,20 @@ class Unit extends DataClass {
             }
         }
         return false;
+    }
+
+    get id() {
+        if (this.#props) {
+            return this.#props.id;
+        }
+        return undefined;
+    }
+
+    get role() {
+        if (this.#props) {
+            return this.#props.role;
+        }
+        return undefined;
     }
 }
 
