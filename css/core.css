@@ -42,7 +42,7 @@ body {
 header {
     background-color: var(--overlay-bg);
     border-bottom: var(--standard-border-width) solid var(--border);
-    padding: 0 4rem;
+    padding: 0 min(4rem, 2.5%);
 }
 
 header > h1 {
@@ -55,13 +55,14 @@ header > .logo {
 
 footer {
     margin-top: 4rem;
+    margin-bottom: 4rem;
     color: var(--text-light);
     border-top: var(--standard-border-width) solid var(--border);
-    padding: 0 4rem;
+    padding: 0 min(4rem, 2.5%);
 }
 
 main {
-    padding: 0 4rem;
+    padding: 0 min(4rem, 2.5%);
 }
 
 main.narrow {
@@ -146,8 +147,8 @@ code {
 }
 
 nav > a {
-    margin: 0 1rem 1rem 0;
-    padding: 8px;
+    margin: 0 0.5rem 0.5rem 0;
+    padding: 0.5rem;
     text-decoration: none;
     border: var(--standard-border-width) solid var(--border);
     border-radius: var(--standard-border-radius);
