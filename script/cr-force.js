@@ -194,7 +194,7 @@ class Force extends DataClass {
 
         this.propertyChanged("support", {add: supportElement});
         this.propertyChanged("battlefieldSupportPoints", this.battlefieldSupportPoints);
-        if (supportElement.supportType == "asset") {
+        if (supportElement.isAsset) {
             this.propertyChanged("unitCount", this.unitCount);
         }
     }
@@ -205,7 +205,7 @@ class Force extends DataClass {
 
         this.propertyChanged("support", {remove: supportElement});
         this.propertyChanged("battlefieldSupportPoints", this.battlefieldSupportPoints);
-        if (supportElement.supportType == "asset") {
+        if (supportElement.isAsset) {
             this.propertyChanged("unitCount", this.unitCount);
         }
     }
@@ -230,7 +230,7 @@ class Force extends DataClass {
             count += formation.unitCount;
         });
         this.#support.forEach((supportItem) => {
-            if (supportItem.supportType == "asset") {
+            if (supportItem.isAsset) {
                 count += 1;
             }
         });
@@ -239,6 +239,10 @@ class Force extends DataClass {
 
     get formationCount() {
         return this.#formations.length;
+    }
+
+    get supportCount() {
+        return this.#support.length;
     }
 
     get battlefieldSupportPoints() {

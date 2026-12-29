@@ -57,9 +57,9 @@ function initializeInterface(force) {
 
     const forceCommands = [
         { icon: "edit_note", tooltip: "Force Properties", action: () => showForceProperties(detailsPane, force) },
-        { icon: "docs_add_on", tooltip: "Add Formation", action: () => showNewFormationProperties(detailsPane, force) },
+        { icon: "docs_add_on", tooltip: "Add Formation", action: (e) => showNewFormationProperties(e.button, detailsPane, force) },
         { icon: "print", tooltip: "Print Force", disabled: true, action: () => {} },
-        { icon: "markdown_copy", tooltip: "Copy as Markdown", disabled: true, action: () => {} }
+        { icon: "markdown_copy", tooltip: "Copy as Markdown", action: (e) => copyForceAsMarkdown(e.button, force) }
     ];
     const forceToolbar = createToolbar(forceCommands);
     appContainer.appendChild(forceToolbar);
@@ -149,7 +149,7 @@ function createToolbar(commands) {
         span.innerText = command.icon;
         button.appendChild(span);
         button.title = command.tooltip;
-        button.addEventListener("click", () => command.action());
+        button.addEventListener("click", () => command.action({ button: button }));
         if (command.disabled) {
             button.disabled = true;
         }
@@ -433,7 +433,13 @@ function showFormationProperties(container, formation) {
     container.appendChild(formationNameInput);
 }
 
-function showNewFormationProperties(container, force) {
+function showNewFormationProperties(button, container, force) {
+    button.firstChild.innerText = "check";
+
+    setTimeout(() => {
+        button.firstChild.innerText = "docs_add_on";
+    }, 1000);
+
     const formationName = `Formation ${force.formationCount + 1}`;
     const newFormation = new Formation(formationName);
     force.addFormation(newFormation);
@@ -1071,26 +1077,42 @@ function showDeleteSupportConfirmation(container, force, support) {
     container.appendChild(buttonContainer);
 }
 
+function copyForceAsMarkdown(button, force) {
+    button.firstChild.innerText = "check";
+
+    setTimeout(() => {
+        button.firstChild.innerText = "markdown_copy";
+    }, 1000);
+
+    let md = `## ${force.name}\n`;
+    const forceEraName = force.era == "any" ? "Unspecified Era" : getEraDisplayName(force.era);
+    const forceFactionName = force.faction == "any" ? "Unspecified Faction" : getFactionDisplayName(force.faction);
+    md += `_${forceEraName}_ • _${forceFactionName}_\n`;
+
+    force.forEachFormation(formation => {
+        md += `### ${formation.name}\n`;
+        formation.forEachUnit(unit => {
+            md += `- ${unit.name}\n`;
+            // TODO: skills, BV, ammo selections
+        })
+    });
+    if (force.supportCount > 0) {
+        md += `### Battlefield Support\n`;
+        force.forEachSupport(support => {
+            md += `- ${support.name}\n`;
+            // TODO: improved?, BSP
+        })
+    }
+    md += `**Total BV:** ${force.battleValue.toLocaleString("en-us")}\n\n`;
+    if (force.battlefieldSupportPoints > 0) {
+        md += `**Total BSP:** ${force.battlefieldSupportPoints.toLocaleString("en-us")}\n\n`;
+    }
+
+    navigator.clipboard.writeText(md);
+}
+
 (function () {
     const force = new Force();
-    /*force.name = "Charming Crocodiles";
-    force.era = "ilclan";
-    force.faction = "mercenary";
-
-    const defaultFormation = new Formation("Alpha");
-    force.addFormation(defaultFormation);
-
-    [
-        { name: "Enforcer ENF-6M", bv: 1460, tonnage: 50, gunnery: 3, piloting: 4 },
-        { name: "Jackalope JLP-KA", bv: 1488, tonnage: 30, gunnery: 3, piloting: 4 },
-        { name: "Shadow Hawk IIC", bv: 1732, tonnage: 45, gunnery: 4, piloting: 4 },
-        { name: "Panther PNT-13K", bv: 996, tonnage: 35, gunnery: 4, piloting: 5 }
-    ].forEach(unit => {
-        const testUnit = new Unit(unit.name, unit.bv, unit.tonnage);
-        testUnit.setSkill("gunnery", unit.gunnery);
-        testUnit.setSkill("piloting", unit.piloting);
-        defaultFormation.addUnit(testUnit);
-    });*/
 
     force.name = "BattleTech Force";
     force.era = "any";
