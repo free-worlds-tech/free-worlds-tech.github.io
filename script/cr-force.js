@@ -190,6 +190,8 @@ class Force extends DataClass {
     addSupport(supportElement) {
         this.#support.push(supportElement);
 
+        supportElement.addPropertyObserver("adjustedBSP", () => this.propertyChanged("battlefieldSupportPoints", this.battlefieldSupportPoints));
+
         this.propertyChanged("support", {add: supportElement});
         this.propertyChanged("battlefieldSupportPoints", this.battlefieldSupportPoints);
         if (supportElement.supportType == "asset") {
@@ -242,7 +244,7 @@ class Force extends DataClass {
     get battlefieldSupportPoints() {
         let bsp = 0;
         this.#support.forEach((supportElement) => {
-            bsp += supportElement.points;
+            bsp += supportElement.adjustedBSP;
         });
         return bsp;
     }
@@ -450,13 +452,84 @@ class AmmoBin extends DataClass {
 }
 
 class BattlefieldSupportElement extends DataClass {
-    constructor(name, points, type) {
+    #name;
+    #nickname;
+    #baseBSP;
+    #category;
+    #props;
+    #improved;
+
+    constructor(name, points, type, props) {
         super();
-        this.name = name;
-        this.points = points;
-        this.supportType = type;
+        this.#name = name;
+        this.#nickname = "";
+        this.#baseBSP = points;
+        this.#category = type;
+        this.#props = props;
+        this.#improved = false;
     }
-    name;
-    points;
-    supportType;
+    
+    get name() {
+        if (this.#nickname.length > 0) {
+            return `"${this.#nickname}" ${this.#name}`;
+        }
+        return this.#name;
+    }
+
+    get nickname() {
+        return this.#nickname;
+    }
+
+    set nickname(value) {
+        this.#nickname = value;
+
+        this.propertyChanged("nickname", value);
+        this.propertyChanged("name", this.name);
+    }
+
+    get baseBSP() {
+        return this.#baseBSP;
+    }
+
+    get adjustedBSP() {
+        if (this.improved) {
+            return this.#props.upgrade;
+        }
+        return this.baseBSP;
+    }
+
+    get supportType() {
+        return this.#category;
+    }
+
+    get isAsset() {
+        return this.#props.type == "asset";
+    }
+
+    get isStrike() {
+        return this.#props.type == "strike";
+    }
+
+    get skill() {
+        const baseSkill = this.#props.skill;
+        if (baseSkill == undefined) {
+            return undefined;
+        }
+        return this.#improved ? baseSkill - 1 : baseSkill;
+    }
+
+    get canBeImproved() {
+        return this.#props.type == "asset" && this.#props.upgrade;
+    }
+
+    get improved() {
+        return this.#improved;
+    }
+
+    set improved(value) {
+        this.#improved = value;
+        this.propertyChanged("improved", value);
+        this.propertyChanged("skill", this.skill);
+        this.propertyChanged("adjustedBSP", this.adjustedBSP);
+    }
 }

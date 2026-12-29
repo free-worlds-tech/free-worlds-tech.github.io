@@ -356,15 +356,21 @@ function createSupportSummaryRow(force, support, detailsPane) {
     const supportSummary = document.createElement("div");
     const supportName = document.createElement("div");
     supportName.innerText = support.name;
+    bindElementText(supportName, support, "name");
     supportSummary.appendChild(supportName);
     const supportInfo = document.createElement("div");
     supportInfo.classList.add("minor");
-    supportInfo.innerText = `${support.supportType} • ${support.points} BSP`;
+    supportInfo.innerText = `${support.supportType} • `;
+    const bspSpan = document.createElement("span");
+    bindElementText(bspSpan, support, "adjustedBSP", bsp => {
+        return `${bsp} BSP`;
+    });
+    supportInfo.appendChild(bspSpan);
     supportSummary.appendChild(supportInfo);
     supportRow.appendChild(supportSummary);
 
     const supportCommands = [
-        { icon: "edit_note", tooltip: "Support Properties", disabled: true, action: () => {} },
+        { icon: "edit_note", tooltip: "Support Properties", action: () => showSupportProperties(detailsPane, support) },
         { icon: "delete", tooltip: "Delete Support", action: () => showDeleteSupportConfirmation(detailsPane, force, support) }
     ];
     const supportToolbar = createToolbar(supportCommands);
@@ -539,6 +545,63 @@ function showUnitProperties(container, unit) {
     /*const properties = document.createElement("pre");
     properties.innerText = JSON.stringify(unit.props, null, 2);
     container.appendChild(properties);*/
+}
+
+function showSupportProperties(container, support) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    bindElementText(header, support, "name", value => {
+        return `${value} Properties`;
+    });
+    container.appendChild(header);
+
+    const nicknameLabel = document.createElement("label");
+    nicknameLabel.innerText = "Nickname";
+    nicknameLabel.htmlFor = "nickname-input";
+    container.appendChild(nicknameLabel);
+
+    const nicknameInput = document.createElement("input");
+    nicknameInput.type = "text";
+    nicknameInput.id = "nickname-input";
+    bindPropertyToInput(nicknameInput, support, "nickname", "");
+    container.appendChild(nicknameInput);
+
+    if (support.canBeImproved) {
+        const skillLabel = document.createElement("label");
+        skillLabel.innerText = "Skill";
+        skillLabel.htmlFor = "skill-select";
+        container.appendChild(skillLabel);
+
+        const skillSelect = document.createElement("select");
+        skillSelect.id = "skill-select";
+
+        const baselineOption = document.createElement("option");
+        baselineOption.value = "baseline";
+        baselineOption.innerText = "Baseline";
+        skillSelect.appendChild(baselineOption);
+
+        const improvedOption = document.createElement("option");
+        improvedOption.value = "improved";
+        improvedOption.innerText = "Improved";
+        skillSelect.appendChild(improvedOption);
+
+        if (support.improved) {
+            skillSelect.value = "improved";
+        } else {
+            skillSelect.value = "baseline";
+        }
+
+        skillSelect.addEventListener("change", () => {
+            if (skillSelect.value == "improved") {
+                support.improved = true;
+            } else {
+                support.improved = false;
+            }
+        });
+
+        container.appendChild(skillSelect);
+    }
 }
 
 function showAddUnitToFormation(container, force, formation) {
@@ -752,7 +815,7 @@ function showAddSupportStrike(container, force) {
 
             const strikeResultCommands = [
                 { icon: "add", tooltip: "Add Strike", action: () => {
-                    const newStrike = new BattlefieldSupportElement(strike.name, strike.bsp, strike.subtype);
+                    const newStrike = new BattlefieldSupportElement(strike.name, strike.bsp, strike.subtype, strike);
                     force.addSupport(newStrike);
                 }}
             ];
@@ -818,7 +881,7 @@ function showAddSupportAsset(container, force) {
 
             const assetResultCommands = [
                 { icon: "add", tooltip: "Add Asset", action: () => {
-                    const newAsset = new BattlefieldSupportElement(asset.name, asset.bsp, "Battlefield Support Asset");
+                    const newAsset = new BattlefieldSupportElement(asset.name, asset.bsp, "Battlefield Support Asset", asset);
                     force.addSupport(newAsset);
                 }}
             ];
@@ -949,9 +1012,7 @@ function showDeleteSupportConfirmation(container, force, support) {
     buttonContainer.appendChild(cancelButton);
 
     cancelButton.addEventListener("click", () => {
-        //showUnitProperties(container, unit);
-        // TODO: Show support properties when available...
-        showForceProperties(container, force);
+        showSupportProperties(container, support);
     });
 
     container.appendChild(buttonContainer);
