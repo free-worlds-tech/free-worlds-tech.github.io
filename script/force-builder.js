@@ -479,8 +479,26 @@ function showUnitProperties(container, unit) {
     unitTonnage.appendChild(unitTonnageValue);
     container.appendChild(unitTonnage);
 
-    // TODO: Base BV
-    // TODO: Adjusted BV
+    const baseBV = document.createElement("p");
+    const baseBVLabel = document.createElement("strong");
+    baseBVLabel.innerText = "Base BV: ";
+    baseBV.appendChild(baseBVLabel);
+    const baseBVValue = document.createElement("span");
+    baseBVValue.innerText = unit.baseBV.toLocaleString("en-us");
+    baseBV.appendChild(baseBVValue);
+    container.appendChild(baseBV);
+
+    const adjustedBV = document.createElement("p");
+    const adjustedBVLabel = document.createElement("strong");
+    adjustedBVLabel.innerText = "Adjusted BV: ";
+    adjustedBV.appendChild(adjustedBVLabel);
+    const adjustedBVValue = document.createElement("span");
+    bindElementText(adjustedBVValue, unit, "adjustedBV", bv => {
+        return bv.toLocaleString("en-us");
+    });
+    adjustedBV.appendChild(adjustedBVValue);
+    container.appendChild(adjustedBV);
+
     // TODO: Matches force availability?
 
     const nicknameLabel = document.createElement("label");
