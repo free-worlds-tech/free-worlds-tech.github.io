@@ -108,7 +108,7 @@ function initializeInterface(force) {
 
     const supportCommands = [
         { icon: "destruction", tooltip: "Add Strike", action: () => showAddSupportStrike(detailsPane, force) },
-        { icon: "local_shipping", tooltip: "Add Asset", disabled: true, action: () => {} },
+        { icon: "local_shipping", tooltip: "Add Asset", action: () => showAddSupportAsset(detailsPane, force) },
         { icon: "travel", tooltip: "Add Air Asset", disabled: true, action: () => {} }
     
     ];
@@ -120,6 +120,8 @@ function initializeInterface(force) {
     supportDetails.appendChild(supportTable);
 
     forceSummary.appendChild(supportDetails);
+
+    // TODO: Add any initial support elements to the table
 
     force.addPropertyObserver("support", e => {
         if (e.add != undefined) {
@@ -762,6 +764,81 @@ function showAddSupportStrike(container, force) {
     }
 
     showAvailableStrikes();
+}
+
+function showAddSupportAsset(container, force) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    header.innerText = "Add Battlefield Support Assets";
+    container.appendChild(header);
+
+    const searchBar = document.createElement("div");
+    searchBar.style.display = "flex";
+
+    const searchInput = document.createElement("input");
+    searchInput.type = "text";
+    searchInput.placeholder = "Unit Name";
+    searchInput.style.flex = "1";
+    searchBar.appendChild(searchInput);
+
+    const searchButton = document.createElement("button");
+    searchButton.innerText = "Search";
+    searchBar.appendChild(searchButton);
+
+    container.appendChild(searchBar);
+
+    const searchResults = document.createElement("div");
+    searchResults.classList.add("table");
+    container.appendChild(searchResults);
+
+    function showAvailableAssets(filter) {
+        searchResults.innerHTML = "";
+        
+        const adjustedFilter = filter ? filter.toLowerCase() : "";
+        const matchingAssets = knownSupportAssets.filter(x => x.name.toLocaleLowerCase().indexOf(adjustedFilter) >= 0);
+
+        matchingAssets.forEach((asset) => {
+            const assetRow = document.createElement("div");
+            assetRow.classList.add("content-and-tools");
+            assetRow.style.paddingRight = "0.5rem";
+            assetRow.style.paddingLeft = "0.5rem";
+
+            const assetSummary = document.createElement("div");
+            assetRow.appendChild(assetSummary);
+
+            const assetName = document.createElement("div");
+            assetName.innerText = asset.name;
+            assetSummary.appendChild(assetName);
+
+            const assetInfo = document.createElement("div");
+            assetInfo.classList.add("minor");
+            assetInfo.innerText = `Battlefield Support Asset • ${asset.bsp} BSP`;
+            assetSummary.appendChild(assetInfo);
+
+            const assetResultCommands = [
+                { icon: "add", tooltip: "Add Asset", action: () => {
+                    const newAsset = new BattlefieldSupportElement(asset.name, asset.bsp, "Battlefield Support Asset");
+                    force.addSupport(newAsset);
+                }}
+            ];
+            const assetResultToolbar = createToolbar(assetResultCommands);
+            assetRow.appendChild(assetResultToolbar);
+
+            searchResults.appendChild(assetRow);
+        });
+    }
+
+    searchButton.addEventListener("click", () => {
+        showAvailableAssets(searchInput.value);
+    });
+    searchInput.addEventListener("keydown", e => {
+        if (e.key == "Enter") {
+            showAvailableAssets(searchInput.value);
+        }
+    });
+
+    showAvailableAssets("");
 }
 
 function showDeleteFormationConfirmation(container, force, formation) {
