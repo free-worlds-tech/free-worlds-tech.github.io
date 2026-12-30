@@ -61,7 +61,7 @@ function initializeInterface(force) {
         { icon: "docs_add_on", tooltip: "Add Formation", action: (e) => showNewFormationProperties(e.button, detailsPane, force) },
         // TODO { icon: "print", tooltip: "Print Force", disabled: true, action: () => {} },
         { icon: "markdown_copy", tooltip: "Copy as Markdown", action: (e) => copyForceAsMarkdown(e.button, force) },
-        { icon: "save", tooltip: "Save Force", action: (e) => saveForce(e.button, force) },
+        // TODO { icon: "save", tooltip: "Save Force", action: (e) => saveForce(e.button, force) },
         { icon: "download", tooltip: "Download Force", action: (e) => downloadForce(e.button, force) },
         { icon: "upload", tooltip: "Load Force from File", action: (e) => uploadForce(e.button) }
     ];
@@ -150,6 +150,12 @@ function initializeInterface(force) {
     });
  
     showForceProperties(detailsPane, force);
+
+    force.addPropertyObserver("*", () => {
+        setTimeout(() => {
+            saveForceToStorage("force-builder.current", force);
+        }, 500);
+    });
 }
 
 function createToolbar(commands) {

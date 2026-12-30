@@ -21,6 +21,11 @@ class DataClass {
                 observer(update);
             });
         }
+        if (propertyName != "*" && this.#listeners["*"]) {
+            this.#listeners["*"].forEach((observer) => {
+                observer(this);
+            });
+        }
     }
 }
 
@@ -165,6 +170,7 @@ class Force extends DataClass {
 
         formation.addPropertyObserver("battleValue", () => this.propertyChanged("battleValue", this.battleValue));
         formation.addPropertyObserver("unitCount", () => this.propertyChanged("unitCount", this.unitCount));
+        formation.addPropertyObserver("*", () => this.propertyChanged("*", this));
 
         this.propertyChanged("formations", { add: formation });
         this.propertyChanged("formationCount", this.formationCount);
@@ -191,6 +197,7 @@ class Force extends DataClass {
         this.#support.push(supportElement);
 
         supportElement.addPropertyObserver("adjustedBSP", () => this.propertyChanged("battlefieldSupportPoints", this.battlefieldSupportPoints));
+        supportElement.addPropertyObserver("*", () => this.propertyChanged("*", this));
 
         this.propertyChanged("support", {add: supportElement});
         this.propertyChanged("battlefieldSupportPoints", this.battlefieldSupportPoints);
@@ -287,6 +294,7 @@ class Formation extends DataClass {
         this.#units.push(unit);
 
         unit.addPropertyObserver("adjustedBV", () => this.propertyChanged("battleValue", this.battleValue));
+        unit.addPropertyObserver("*", () => this.propertyChanged("*", this));
 
         this.propertyChanged("units", { add: unit });
         this.propertyChanged("unitCount", this.unitCount);
@@ -334,7 +342,9 @@ class Unit extends DataClass {
         this.#props = props;
         if (this.#props && this.#props.ammo) {
             this.#props.ammo.forEach(bin => {
-                this.#ammoBins.push(new AmmoBin(bin.type, bin.location, bin.default ? bin.default : "standard"));
+                const newBin = new AmmoBin(bin.type, bin.location, bin.default ? bin.default : "standard");
+                this.#ammoBins.push(newBin);
+                newBin.addPropertyObserver("*", () => this.propertyChanged("*", this));
             });
         }
     }
