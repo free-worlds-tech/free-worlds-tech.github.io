@@ -178,6 +178,13 @@ function createToolbar(commands) {
     return toolbar;
 }
 
+function showToolbarButtonSuccess(button, icon) {
+    button.firstChild.innerText = "check";
+    setTimeout(() => {
+        button.firstChild.innerText = icon;
+    }, 1000);
+}
+
 function createLabeledValue(labelText, valueElement) {
     const labeledValue = document.createElement("p");
     const labelElement = document.createElement("strong");
@@ -875,9 +882,10 @@ function showAddUnitToFormation(container, force, formation) {
                                 const unitUrl = `./unit-digest/${matchingUnit.id}.htm`;
                                 window.open(unitUrl, "_blank");
                             }},
-                            { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: () => {
+                            { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: (e) => {
                                 const newUnit = new Unit(matchingUnit, force.homingMissileTracker);
                                 formation.addUnit(newUnit);
+                                showToolbarButtonSuccess(e.button, "add");
                             }}
                         ];
                         const searchResultToolbar = createToolbar(searchResultCommands);
@@ -957,9 +965,10 @@ function showAddSupportStrike(container, force) {
             strikeSummary.appendChild(strikeInfo);
 
             const strikeResultCommands = [
-                { icon: "add", tooltip: "Add Strike", action: () => {
+                { icon: "add", tooltip: "Add Strike", action: (e) => {
                     const newStrike = new BattlefieldSupportElement(strike, force.homingMissileTracker);
                     force.addSupport(newStrike);
+                    showToolbarButtonSuccess(e.button, "add");
                 }}
             ];
             const strikeResultToolbar = createToolbar(strikeResultCommands);
@@ -1023,9 +1032,10 @@ function showAddSupportAsset(container, force) {
             assetSummary.appendChild(assetInfo);
 
             const assetResultCommands = [
-                { icon: "add", tooltip: "Add Asset", action: () => {
+                { icon: "add", tooltip: "Add Asset", action: (e) => {
                     const newAsset = new BattlefieldSupportElement(asset, force.homingMissileTracker);
                     force.addSupport(newAsset);
+                    showToolbarButtonSuccess(e.button, "add");
                 }}
             ];
             const assetResultToolbar = createToolbar(assetResultCommands);
@@ -1264,21 +1274,13 @@ function copyForceAsMarkdown(button, force) {
 
     navigator.clipboard.writeText(md);
 
-    button.firstChild.innerText = "check";
-
-    setTimeout(() => {
-        button.firstChild.innerText = "markdown_copy";
-    }, 1000);
+    showToolbarButtonSuccess(button, "markdown_copy");
 }
 
 function saveForce(button, force) {
     saveForceToStorage("force-builder.current", force);
 
-    button.firstChild.innerText = "check";
-
-    setTimeout(() => {
-        button.firstChild.innerText = "save";
-    }, 1000);
+    showToolbarButtonSuccess(button, "save");
 }
 
 function downloadForce(button, force) {
@@ -1292,11 +1294,7 @@ function downloadForce(button, force) {
     temp.click();
     document.body.removeChild(temp);
 
-    button.firstChild.innerText = "check";
-
-    setTimeout(() => {
-        button.firstChild.innerText = "download";
-    }, 1000);
+    showToolbarButtonSuccess(button, "download");
 }
 
 function uploadForce(button) {
