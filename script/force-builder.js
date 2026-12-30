@@ -61,7 +61,7 @@ function initializeInterface(force) {
         { icon: "docs_add_on", tooltip: "Add Formation", action: (e) => showNewFormationProperties(e.button, detailsPane, force) },
         // TODO { icon: "print", tooltip: "Print Force", disabled: true, action: () => {} },
         { icon: "markdown_copy", tooltip: "Copy as Markdown", action: (e) => copyForceAsMarkdown(e.button, force) },
-        // TODO { icon: "save", tooltip: "Save Force", action: (e) => saveForce(e.button, force) },
+        // OBSOLETE { icon: "save", tooltip: "Save Force", action: (e) => saveForce(e.button, force) },
         { icon: "download", tooltip: "Download Force", action: (e) => downloadForce(e.button, force) },
         { icon: "upload", tooltip: "Load Force from File", action: (e) => uploadForce(e.button) }
     ];
@@ -1111,16 +1111,45 @@ function showDeleteSupportConfirmation(container, force, support) {
 }
 
 function copyForceAsMarkdown(button, force) {
-    let md = `## ${force.name}\n`;
+    let md = `# ${force.name}\n`;
     const forceEraName = force.era == "any" ? "Unspecified Era" : getEraDisplayName(force.era);
     const forceFactionName = force.faction == "any" ? "Unspecified Faction" : getFactionDisplayName(force.faction);
     md += `_${forceEraName}_ • _${forceFactionName}_\n`;
 
     force.forEachFormation(formation => {
-        md += `### ${formation.name}\n`;
+        md += `## ${formation.name}\n`;
         formation.forEachUnit(unit => {
-            md += `- ${unit.name} (Skill ${unit.gunnery}/${unit.piloting}) ${unit.adjustedBV.toLocaleString("en-us")} BV\n`;
-            // TODO: ammo selections
+            md += `- **${unit.name}** (Skill ${unit.gunnery}/${unit.piloting}) ${unit.adjustedBV.toLocaleString("en-us")} BV\n`;
+            const nonStandardAmmo = [];
+            unit.forEachAmmoBin(bin => {
+                if (bin.ammoType != "standard") {
+                    const weaponInfo = getCoreRulesWeaponInfo(bin.weaponType);
+                    const weaponAmmoInfo = getCoreRulesAvailableAmmoTypesForWeaponId(bin.weaponType);
+                    const ammoInfo = weaponAmmoInfo.find(x => x.id == bin.ammoType);
+
+                    const existingEntry = nonStandardAmmo.find(x => x.weapon == bin.weaponType);
+                    if (existingEntry) {
+                        const existingAmmoEntry = existingEntry.bins.find(x => x.ammo == bin.ammoType);
+                        if (existingAmmoEntry) {
+                            existingAmmoEntry.count = existingAmmoEntry.count + 1;
+                        } else {
+                            existingEntry.bins.push({ammo: bin.ammoType, ammoName: ammoInfo.name, count: 1});
+                        }
+                    } else {
+                        nonStandardAmmo.push({
+                            weapon: bin.weaponType,
+                            weaponName: weaponInfo.name,
+                            bins: [{ammo: bin.ammoType, ammoName: ammoInfo.name, count: 1}]
+                        });
+                    }
+                }
+            });
+            nonStandardAmmo.sort((a,b) => a.weaponName.localeCompare(b.weaponName));
+            nonStandardAmmo.forEach(weaponBins => {
+                weaponBins.bins.sort((a,b) => a.ammoName.localeCompare(b.ammoName));
+                const ammoNames = weaponBins.bins.map(x => `${x.ammoName} × ${x.count}`);
+                md += `  - ${weaponBins.weaponName} Ammo: ${ammoNames.join(", ")}\n`;
+            });
         })
     });
     if (force.supportCount > 0) {
