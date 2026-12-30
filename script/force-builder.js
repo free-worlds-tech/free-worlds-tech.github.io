@@ -826,7 +826,7 @@ function showAddUnitToFormation(container, force, formation) {
                                 window.open(unitUrl, "_blank");
                             }},
                             { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: () => {
-                                const newUnit = new Unit(matchingUnit.name, matchingUnit.bv, matchingUnit.tonnage, matchingUnit);
+                                const newUnit = new Unit(matchingUnit, force.homingMissileTracker);
                                 formation.addUnit(newUnit);
                             }}
                         ];
@@ -908,7 +908,7 @@ function showAddSupportStrike(container, force) {
 
             const strikeResultCommands = [
                 { icon: "add", tooltip: "Add Strike", action: () => {
-                    const newStrike = new BattlefieldSupportElement(strike.name, strike.bsp, strike.subtype, strike);
+                    const newStrike = new BattlefieldSupportElement(strike, force.homingMissileTracker);
                     force.addSupport(newStrike);
                 }}
             ];
@@ -974,7 +974,7 @@ function showAddSupportAsset(container, force) {
 
             const assetResultCommands = [
                 { icon: "add", tooltip: "Add Asset", action: () => {
-                    const newAsset = new BattlefieldSupportElement(asset.name, asset.bsp, "Battlefield Support Asset", asset);
+                    const newAsset = new BattlefieldSupportElement(asset, force.homingMissileTracker);
                     force.addSupport(newAsset);
                 }}
             ];
@@ -1392,7 +1392,7 @@ function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
 
         formationData.units.forEach(unitData => {
             const unitProps = knownUnitProps.find(x => x.id == unitData.mech);
-            const unit = new Unit(unitProps.name, unitProps.bv, unitProps.tonnage, unitProps);
+            const unit = new Unit(unitProps, force.homingMissileTracker);
             if (unitData.name) {
                 unit.nickname = unitData.name;
             }
@@ -1414,7 +1414,7 @@ function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
     saveData.support.forEach(supportData => {
         if (supportData.asset) {
             const assetProps = knownSupportAssets.find(x => x.name == supportData.asset);
-            const asset = new BattlefieldSupportElement(assetProps.name, assetProps.bsp, "Battlefield Support Asset", assetProps);
+            const asset = new BattlefieldSupportElement(assetProps, force.homingMissileTracker);
             if (supportData.improved) {
                 asset.improved = true;
             }
@@ -1425,7 +1425,7 @@ function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
 
         } else if (supportData.strike) {
             const strikeProps = knownSupportStrikes.find(x => x.name == supportData.strike);
-            const strike = new BattlefieldSupportElement(strikeProps.name, strikeProps.bsp, strikeProps.subtype, strikeProps);
+            const strike = new BattlefieldSupportElement(strikeProps, force.homingMissileTracker);
             if (supportData.name) {
                 strike.nickname = supportData.name;
             }

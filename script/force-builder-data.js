@@ -879,8 +879,7 @@ function getCoreRulesAvailableAmmoTypeInfo(category, size) {
         case "clan:arrowiv": {
             return [
                 { id: "standard", name: "Standard", shotMultiplier: 1 },
-                // TODO: Enable once BV adjustment for TAG is ready
-                //{ id: "homing", name: "Homing", shotMultiplier: 1 },
+                { id: "homing", name: "Homing", shotMultiplier: 1 },
                 { id: "inferno", name: "Inferno", shotMultiplier: 1 },
                 { id: "smoke", name: "Smoke", shotMultiplier: 1 },
                 { id: "thunder", name: "Thunder", shotMultiplier: 1 }

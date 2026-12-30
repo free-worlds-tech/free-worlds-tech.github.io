@@ -127,9 +127,11 @@ class Force extends DataClass {
     #support = [];
     #era = "any";
     #faction = "any";
+    #homingMissileTracker;
 
     constructor() {
         super();
+        this.#homingMissileTracker = new HomingMissileTracker(this);
     }
 
     get name() {
@@ -163,6 +165,10 @@ class Force extends DataClass {
             this.#faction = value;
             this.propertyChanged("faction", value);
         }
+    }
+
+    get homingMissileTracker() {
+        return this.#homingMissileTracker;
     }
 
     addFormation(formation) {
@@ -330,21 +336,33 @@ class Unit extends DataClass {
     #skills = {};
     #props;
     #ammoBins = [];
+    #homingMissileTracker;
 
-    constructor(name, bv, tonnage, props) {
+    constructor(props, homingMissileTracker) {
         super();
-        this.#name = name;
+        this.#name = props.name;
         this.#nickname = "";
-        this.#baseBV = bv;
-        this.#tonnage = tonnage;
+        this.#baseBV = props.bv;
+        this.#tonnage = props.tonnage;
         this.#skills["gunnery"] = 4;
         this.#skills["piloting"] = 5;
         this.#props = props;
+        this.#homingMissileTracker = homingMissileTracker;
+
         if (this.#props && this.#props.ammo) {
             this.#props.ammo.forEach(bin => {
                 const newBin = new AmmoBin(bin.type, bin.location, bin.default ? bin.default : "standard");
                 this.#ammoBins.push(newBin);
                 newBin.addPropertyObserver("*", () => this.propertyChanged("*", this));
+                if (bin.type == "is:arrowiv" || bin.type == "clan:arrowiv") {
+                    newBin.addPropertyObserver("ammoType", () => this.propertyChanged("hasHomingArrowMissiles", this.hasHomingArrowMissiles));
+                }
+            });
+        }
+
+        if (this.hasSpecial("tag")) {
+            homingMissileTracker.addPropertyObserver("homingLauncherCount", () => {
+                this.propertyChanged("adjustedBV", this.adjustedBV);
             });
         }
     }
@@ -376,7 +394,12 @@ class Unit extends DataClass {
     }
 
     get adjustedBV() {
-        const bv = this.#baseBV;
+        let bv = this.#baseBV;
+
+        const tagCount = this.#specialCount("tag");
+        const homingArrowLauncherCount = this.#homingMissileTracker.homingLauncherCount;
+        bv += 50 * tagCount * homingArrowLauncherCount;
+
         const g = this.getSkill("gunnery");
         const p = this.getSkill("piloting");
         const multiplier = getSkillMultiplier(g, p);
@@ -430,12 +453,19 @@ class Unit extends DataClass {
     }
 
     hasSpecial(abilityId) {
+        return this.#specialCount(abilityId) > 0;
+    }
+
+    #specialCount(abilityId) {
+        let count = 0;
         if (this.#props) {
-            if (this.#props.specials) {
-                return this.#props.specials.includes(abilityId);
-            }
+            this.#props.specials.forEach(special => {
+                if (special == abilityId) {
+                    count++;
+                }
+            });
         }
-        return false;
+        return count;
     }
 
     get id() {
@@ -450,6 +480,22 @@ class Unit extends DataClass {
             return this.#props.role;
         }
         return undefined;
+    }
+
+    get arrowLauncherCount() {
+        return this.#specialCount("arrowiv");
+    }
+
+    get hasHomingArrowMissiles() {
+        let rv = false;
+        this.#ammoBins.forEach(bin => {
+            if (bin.weaponType == "is:arrowiv" || bin.weaponType == "clan:arrowiv") {
+                if (bin.ammoType == "homing") {
+                    rv = true;
+                }
+            }
+        });
+        return rv;
     }
 }
 
@@ -490,15 +536,23 @@ class BattlefieldSupportElement extends DataClass {
     #category;
     #props;
     #improved;
+    #homingMissileTracker;
 
-    constructor(name, points, type, props) {
+    constructor(props, homingMissileTracker) {
         super();
-        this.#name = name;
+        this.#name = props.name;
         this.#nickname = "";
-        this.#baseBSP = points;
-        this.#category = type;
+        this.#baseBSP = props.bsp;
+        this.#category = props.type == "asset" ? "Asset" : props.subtype;
         this.#props = props;
         this.#improved = false;
+        this.#homingMissileTracker = homingMissileTracker;
+
+        if (this.specials.indexOf("TAG") >= 0) {
+            homingMissileTracker.addPropertyObserver("homingLauncherCount", () => {
+                this.propertyChanged("adjustedBSP", this.adjustedBSP);
+            });
+        }
     }
     
     get name() {
@@ -528,10 +582,18 @@ class BattlefieldSupportElement extends DataClass {
     }
 
     get adjustedBSP() {
-        if (this.improved) {
-            return this.#props.upgrade;
+        let additionalBsp = 0;
+        if (this.specials.indexOf("TAG") >= 0) {
+            const forceLaunchers = this.#homingMissileTracker.homingLauncherCount;
+            // TODO: Extend this to additional skill levels if the rules are updated
+            // Currently only skills 4-6 are given BSP values
+            const bspPerLauncher = this.skill == 6 ? 3 : this.skill == 5 ? 5 : 7;
+            additionalBsp += forceLaunchers * bspPerLauncher;
         }
-        return this.baseBSP;
+        if (this.improved) {
+            return this.#props.upgrade + additionalBsp;
+        }
+        return this.baseBSP + additionalBsp;
     }
 
     get supportType() {
@@ -562,10 +624,58 @@ class BattlefieldSupportElement extends DataClass {
         return this.#improved;
     }
 
+    get specials() {
+        if (this.#props.specials) {
+            return this.#props.specials.split(",").map(x => x.trim());
+        }
+        return [];
+    }
+
     set improved(value) {
         this.#improved = value;
         this.propertyChanged("improved", value);
         this.propertyChanged("skill", this.skill);
         this.propertyChanged("adjustedBSP", this.adjustedBSP);
+    }
+}
+
+class HomingMissileTracker extends DataClass {
+    #force;
+    #cachedCount;
+    
+    constructor(force) {
+        super();
+        this.#force = force;
+        this.#cachedCount = this.homingLauncherCount;
+        
+        force.addPropertyObserver("*", () => {
+            const currentCount = this.homingLauncherCount;
+            if (currentCount != this.#cachedCount) {
+                this.#cachedCount = currentCount;
+                this.propertyChanged("homingLauncherCount", currentCount);
+            }
+        });
+    }
+
+    get homingLauncherCount() {
+        let count = 0;
+        this.#force.forEachFormation(formation => {
+            formation.forEachUnit(unit => {
+                if (unit.hasHomingArrowMissiles) {
+                    count += unit.arrowLauncherCount;
+                }
+            });
+        });
+        this.#force.forEachSupport(support => {
+            support.specials.forEach(special => {
+                if (special == "ARROW") {
+                    count += 1;
+                } else if (special == "ARROW 2") {
+                    count += 2;
+                }
+                // TODO: Handle assets with 3+ Arrow IV launchers
+            });
+        });
+        return count;
     }
 }
