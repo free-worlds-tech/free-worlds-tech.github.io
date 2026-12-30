@@ -498,6 +498,10 @@ class BattlefieldSupportElement extends DataClass {
         return this.#name;
     }
 
+    get baseName() {
+        return this.#name;
+    }
+
     get nickname() {
         return this.#nickname;
     }

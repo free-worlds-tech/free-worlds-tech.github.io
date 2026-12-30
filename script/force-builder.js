@@ -1,5 +1,6 @@
 function initializeInterface(force) {
     const appContainer = document.getElementById("app-content");
+    appContainer.innerHTML = "";
 
     const forceNameHeader = document.createElement("h3");
     bindElementText(forceNameHeader, force, "name");
@@ -58,8 +59,11 @@ function initializeInterface(force) {
     const forceCommands = [
         { icon: "edit_note", tooltip: "Force Properties", action: () => showForceProperties(detailsPane, force) },
         { icon: "docs_add_on", tooltip: "Add Formation", action: (e) => showNewFormationProperties(e.button, detailsPane, force) },
-        { icon: "print", tooltip: "Print Force", disabled: true, action: () => {} },
-        { icon: "markdown_copy", tooltip: "Copy as Markdown", action: (e) => copyForceAsMarkdown(e.button, force) }
+        // TODO { icon: "print", tooltip: "Print Force", disabled: true, action: () => {} },
+        { icon: "markdown_copy", tooltip: "Copy as Markdown", action: (e) => copyForceAsMarkdown(e.button, force) },
+        { icon: "save", tooltip: "Save Force", action: (e) => saveForce(e.button, force) },
+        { icon: "download", tooltip: "Download Force", action: (e) => downloadForce(e.button, force) },
+        { icon: "upload", tooltip: "Load Force from File", action: (e) => uploadForce(e.button) }
     ];
     const forceToolbar = createToolbar(forceCommands);
     appContainer.appendChild(forceToolbar);
@@ -121,7 +125,16 @@ function initializeInterface(force) {
 
     forceSummary.appendChild(supportDetails);
 
-    // TODO: Add any initial support elements to the table
+    force.forEachSupport(support => {
+        const supportRow = createSupportSummaryRow(force, support, detailsPane);
+        supportTable.appendChild(supportRow);
+
+        force.addPropertyObserver("support", e => {
+            if (e.remove == support) {
+                supportRow.remove();
+            }
+        })
+    });
 
     force.addPropertyObserver("support", e => {
         if (e.add != undefined) {
@@ -1115,7 +1128,222 @@ function copyForceAsMarkdown(button, force) {
     navigator.clipboard.writeText(md);
 }
 
-(function () {
+function saveForce(button, force) {
+    saveForceToStorage("force-builder.current", force);
+
+    button.firstChild.innerText = "check";
+
+    setTimeout(() => {
+        button.firstChild.innerText = "save";
+    }, 1000);
+}
+
+function downloadForce(button, force) {
+    const saveData = createSaveDataFromForce(force);
+    const saveDataString = JSON.stringify(saveData);
+
+    const temp = document.createElement("a");
+    temp.download = "force.json";
+    temp.href = "data:application/json;charset=utf-8," + encodeURIComponent(saveDataString);
+    document.body.appendChild(temp);
+    temp.click();
+    document.body.removeChild(temp);
+
+    button.firstChild.innerText = "check";
+
+    setTimeout(() => {
+        button.firstChild.innerText = "download";
+    }, 1000);
+}
+
+function uploadForce(button) {
+    const temp = document.createElement("input");
+    temp.type = "file";
+    temp.addEventListener("change", changed => {
+        const file = changed.target.files[0];
+        const reader = new FileReader();
+
+        const appContainer = document.getElementById("app-content");
+        appContainer.innerHTML = "Loading";
+        const dotsSpan = document.createElement("span");
+        appContainer.appendChild(dotsSpan);
+
+        const timer = setInterval(() => {
+            if (dotsSpan.innerText == "...") {
+                dotsSpan.innerText = "";
+            } else {
+                dotsSpan.innerText += ".";
+            }
+        }, 500);
+
+        reader.addEventListener("load", loaded => {
+            const fileContent = loaded.target.result;
+            const saveData = JSON.parse(fileContent);
+            loadForceFromSaveData(saveData, force => {
+                clearInterval(timer);
+                initializeInterface(force);
+            });
+        });
+        reader.readAsText(file, "UTF-8");
+    });
+
+    temp.click();
+}
+
+function createSaveDataFromForce(force) {
+    const saveData = { version: 1 };
+    saveData.name = force.name;
+    saveData.era = force.era;
+    saveData.faction = force.faction;
+    saveData.formations = [];
+    saveData.support = [];
+
+    force.forEachFormation(formation => {
+        const formationData = {};
+        formationData.name = formation.name;
+        formationData.units = [];
+        formation.forEachUnit(unit => {
+            const unitData = {};
+            unitData.name = unit.nickname;
+            unitData.mech = unit.id;
+            unitData.gunnery = unit.gunnery;
+            unitData.piloting = unit.piloting;
+            unitData.ammo = [];
+            unit.forEachAmmoBin(bin => {
+                const binData = {
+                    weapon: bin.weaponType,
+                    location: bin.location,
+                    ammo: bin.ammoType
+                };
+                unitData.ammo.push(binData);
+            });
+            formationData.units.push(unitData);
+        });
+        saveData.formations.push(formationData);
+    });
+
+    force.forEachSupport(support => {
+        const supportData = {};
+        if (support.isAsset) {
+            supportData.asset = support.baseName;
+            supportData.improved = support.improved;
+        } else if (support.isStrike) {
+            supportData.strike = support.baseName;
+        }
+        supportData.name = support.nickname;
+        saveData.support.push(supportData);
+    });
+
+    return saveData;
+}
+
+function saveForceToStorage(key, force) {
+    const saveData = createSaveDataFromForce(force);
+    const saveDataString = JSON.stringify(saveData);
+    localStorage.setItem(key, saveDataString);
+}
+
+function loadForceFromStorage(key, loadCompleted) {
+    const saveDataString = localStorage.getItem(key);
+    if (!saveDataString) {
+        loadCompleted(createDefaultForce());
+        return;
+    }
+    const saveData = JSON.parse(saveDataString);
+    loadForceFromSaveData(saveData, loadCompleted);
+}
+
+function loadForceFromSaveData(saveData, loadCompleted) {
+    const unitIds = [];
+    saveData.formations.forEach(f => {
+        f.units.forEach(u => {
+            if (unitIds.indexOf(u.mech) < 0) {
+                unitIds.push(u.mech);
+            }
+        });
+    });
+
+    if (unitIds.length > 0) {
+        let searchParams = new URLSearchParams();
+        searchParams.append("ids", unitIds.join(","));
+        let getUri = "https://fwti-unitsearch.azurewebsites.net/api/get?";
+        getUri += searchParams.toString();
+
+        window
+            .fetch(getUri)
+            .then((response) => {
+                if (!response.ok) {
+                    const force = createDefaultForce();
+                    loadCompleted(force);
+                } else {
+                    response.json().then(responseData => {
+                        const force = createForceFromSaveDataAndKnownProps(saveData, responseData.units);
+                        loadCompleted(force);
+                    });
+                }
+            })
+    } else {
+        const force = createForceFromSaveDataAndKnownProps(saveData, []);
+        loadCompleted(force);
+    }
+}
+
+function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
+    const force = new Force();
+    force.name = saveData.name;
+    force.era = saveData.era;
+    force.faction = saveData.faction;
+
+    saveData.formations.forEach(formationData => {
+        const formation = new Formation(formationData.name);
+
+        formationData.units.forEach(unitData => {
+            const unitProps = knownUnitProps.find(x => x.id == unitData.mech);
+            const unit = new Unit(unitProps.name, unitProps.bv, unitProps.tonnage, unitProps);
+            if (unitData.name) {
+                unit.nickname = unitData.name;
+            }
+            unit.gunnery = unitData.gunnery;
+            unit.piloting = unitData.piloting;
+
+            let i = 0;
+            unit.forEachAmmoBin(bin => {
+                bin.ammoType = unitData.ammo[i].ammo;
+                i++;
+            });
+
+            formation.addUnit(unit);
+        });
+
+        force.addFormation(formation);
+    });
+
+    saveData.support.forEach(supportData => {
+        if (supportData.asset) {
+            const assetProps = knownSupportAssets.find(x => x.name == supportData.asset);
+            const asset = new BattlefieldSupportElement(assetProps.name, assetProps.bsp, "Battlefield Support Asset", assetProps);
+            if (supportData.improved) {
+                asset.improved = true;
+            }
+            if (supportData.name) {
+                asset.nickname = supportData.name;
+            }
+            force.addSupport(asset);
+
+        } else if (supportData.strike) {
+            const strikeProps = knownSupportStrikes.find(x => x.name == supportData.strike);
+            const strike = new BattlefieldSupportElement(strikeProps.name, strikeProps.bsp, strikeProps.subtype, strikeProps);
+            if (supportData.name) {
+                strike.nickname = supportData.name;
+            }
+            force.addSupport(strike);
+        }
+    });
+
+    return force;
+}
+
+function createDefaultForce() {
     const force = new Force();
 
     force.name = "BattleTech Force";
@@ -1124,6 +1352,25 @@ function copyForceAsMarkdown(button, force) {
 
     const formation1 = new Formation("Formation 1");
     force.addFormation(formation1);
+    return force;
+}
 
-    initializeInterface(force);
+(function () {
+    const appContainer = document.getElementById("app-content");
+    appContainer.innerHTML = "Loading";
+    const dotsSpan = document.createElement("span");
+    appContainer.appendChild(dotsSpan);
+
+    const timer = setInterval(() => {
+        if (dotsSpan.innerText == "...") {
+            dotsSpan.innerText = "";
+        } else {
+            dotsSpan.innerText += ".";
+        }
+    }, 500);
+
+    loadForceFromStorage("force-builder.current", force => {
+        clearInterval(timer);
+        initializeInterface(force);
+    });
 })();
