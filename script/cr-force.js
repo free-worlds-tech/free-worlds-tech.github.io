@@ -620,6 +620,17 @@ class BattlefieldSupportElement extends DataClass {
         return this.#props.type == "asset" && this.#props.upgrade;
     }
 
+    get baseSkill() {
+        return this.#props.skill;
+    }
+
+    get improvedSkill() {
+        if (this.canBeImproved) {
+            return this.baseSkill - 1;
+        }
+        return undefined;
+    }
+
     get improved() {
         return this.#improved;
     }

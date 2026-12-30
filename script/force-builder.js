@@ -395,6 +395,13 @@ function createSupportSummaryRow(force, support, detailsPane) {
     const supportInfo = document.createElement("div");
     supportInfo.classList.add("minor");
     supportInfo.innerText = `${support.supportType} • `;
+    if (support.isAsset) {
+        const skillSpan = document.createElement("span");
+        bindElementText(skillSpan, support, "skill", rating => {
+            return `Skill ${rating} • `;
+        });
+        supportInfo.appendChild(skillSpan);
+    }
     const bspSpan = document.createElement("span");
     bindElementText(bspSpan, support, "adjustedBSP", bsp => {
         return `${bsp} BSP`;
@@ -667,12 +674,12 @@ function showSupportProperties(container, support) {
 
         const baselineOption = document.createElement("option");
         baselineOption.value = "baseline";
-        baselineOption.innerText = "Baseline";
+        baselineOption.innerText = `Baseline (${support.baseSkill})`;
         skillSelect.appendChild(baselineOption);
 
         const improvedOption = document.createElement("option");
         improvedOption.value = "improved";
-        improvedOption.innerText = "Improved";
+        improvedOption.innerText = `Improved (${support.improvedSkill})`;
         skillSelect.appendChild(improvedOption);
 
         if (support.improved) {
