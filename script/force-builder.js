@@ -178,6 +178,15 @@ function createToolbar(commands) {
     return toolbar;
 }
 
+function createLabeledValue(labelText, valueElement) {
+    const labeledValue = document.createElement("p");
+    const labelElement = document.createElement("strong");
+    labelElement.innerText = `${labelText}: `;
+    labeledValue.appendChild(labelElement);
+    labeledValue.appendChild(valueElement);
+    return labeledValue;
+}
+
 function createSkillSelect(unit, skill) {
     const select = document.createElement("select");
     for (skillLevel = 0; skillLevel <= 8; skillLevel++) {
@@ -497,54 +506,29 @@ function showUnitProperties(container, unit) {
     });
     container.appendChild(header);
 
-    const unitType = document.createElement("p");
-    const unitTypeLabel = document.createElement("strong");
-    unitTypeLabel.innerText = "Type: ";
-    unitType.appendChild(unitTypeLabel);
     const unitTypeLink = document.createElement("a");
     unitTypeLink.href = `./unit-digest/${unit.id}.htm`;
     unitTypeLink.target = "_blank";
     unitTypeLink.innerText = unit.baseName;
-    unitType.appendChild(unitTypeLink);
-    container.appendChild(unitType);
+    container.appendChild(createLabeledValue("Type", unitTypeLink));
 
-    const unitRole = document.createElement("p");
-    const unitRoleLabel = document.createElement("strong");
-    unitRoleLabel.innerText = "Role: ";
-    unitRole.appendChild(unitRoleLabel);
     const unitRoleName = document.createElement("span");
     unitRoleName.innerText = unit.role ? unit.role : "Undefined";
-    unitRole.appendChild(unitRoleName);
-    container.appendChild(unitRole);
+    container.appendChild(createLabeledValue("Role", unitRoleName));
 
-    const unitTonnage = document.createElement("p");
-    const unitTonnageLabel = document.createElement("strong");
-    unitTonnageLabel.innerText = "Tonnage: ";
-    unitTonnage.appendChild(unitTonnageLabel);
     const unitTonnageValue = document.createElement("span");
     unitTonnageValue.innerText = unit.tonnage;
-    unitTonnage.appendChild(unitTonnageValue);
-    container.appendChild(unitTonnage);
+    container.appendChild(createLabeledValue("Tonnage", unitTonnageValue));
 
-    const baseBV = document.createElement("p");
-    const baseBVLabel = document.createElement("strong");
-    baseBVLabel.innerText = "Base BV: ";
-    baseBV.appendChild(baseBVLabel);
     const baseBVValue = document.createElement("span");
     baseBVValue.innerText = unit.baseBV.toLocaleString("en-us");
-    baseBV.appendChild(baseBVValue);
-    container.appendChild(baseBV);
+    container.appendChild(createLabeledValue("Base BV", baseBVValue));
 
-    const adjustedBV = document.createElement("p");
-    const adjustedBVLabel = document.createElement("strong");
-    adjustedBVLabel.innerText = "Adjusted BV: ";
-    adjustedBV.appendChild(adjustedBVLabel);
     const adjustedBVValue = document.createElement("span");
     bindElementText(adjustedBVValue, unit, "adjustedBV", bv => {
         return bv.toLocaleString("en-us");
     });
-    adjustedBV.appendChild(adjustedBVValue);
-    container.appendChild(adjustedBV);
+    container.appendChild(createLabeledValue("Adjusted BV", adjustedBVValue));
 
     // TODO: Matches force availability?
 
