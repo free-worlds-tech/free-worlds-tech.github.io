@@ -467,17 +467,17 @@ function showFormationProperties(container, formation) {
 }
 
 function showNewFormationProperties(button, container, force) {
-    button.firstChild.innerText = "check";
-
-    setTimeout(() => {
-        button.firstChild.innerText = "docs_add_on";
-    }, 1000);
-
     const formationName = `Formation ${force.formationCount + 1}`;
     const newFormation = new Formation(formationName);
     force.addFormation(newFormation);
 
     showFormationProperties(container, newFormation);
+
+    button.firstChild.innerText = "check";
+
+    setTimeout(() => {
+        button.firstChild.innerText = "docs_add_on";
+    }, 1000);
 }
 
 function showUnitProperties(container, unit) {
@@ -1111,12 +1111,6 @@ function showDeleteSupportConfirmation(container, force, support) {
 }
 
 function copyForceAsMarkdown(button, force) {
-    button.firstChild.innerText = "check";
-
-    setTimeout(() => {
-        button.firstChild.innerText = "markdown_copy";
-    }, 1000);
-
     let md = `## ${force.name}\n`;
     const forceEraName = force.era == "any" ? "Unspecified Era" : getEraDisplayName(force.era);
     const forceFactionName = force.faction == "any" ? "Unspecified Faction" : getFactionDisplayName(force.faction);
@@ -1146,6 +1140,12 @@ function copyForceAsMarkdown(button, force) {
     md += "\n";
 
     navigator.clipboard.writeText(md);
+
+    button.firstChild.innerText = "check";
+
+    setTimeout(() => {
+        button.firstChild.innerText = "markdown_copy";
+    }, 1000);
 }
 
 function saveForce(button, force) {
