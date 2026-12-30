@@ -1042,6 +1042,8 @@ function getCoreRulesAvailableAmmoTypesForWeaponId(weaponId) {
     ammoTypeInfo.forEach(ammoType => {
         const numberOfShots = Math.floor(weaponInfo.shots * ammoType.shotMultiplier);
         rv.push({ id: ammoType.id, name: `${ammoType.name} (${numberOfShots})`, requirement: ammoType.requirement });
+        const halfBinShots = Math.floor(Math.floor(weaponInfo.shots / 2) * ammoType.shotMultiplier);
+        rv.push({ id: `${ammoType.id}:half`, name: `${ammoType.name} Half-Loaded (${halfBinShots})`, requirement: ammoType.requirement });
     });
     return rv;
 }
