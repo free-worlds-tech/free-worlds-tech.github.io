@@ -245,6 +245,20 @@ function populateFactionOptions(factionSelect, selectedEra) {
 
 function linkEraAndFactionSelects(eraSelect, factionSelect) {
     let updating = false;
+
+    const currentEra = eraSelect.value;
+    const currentFaction = factionSelect.value;
+    factionSelect.innerHTML = "";
+    eraSelect.innerHTML = "";
+    populateFactionOptions(factionSelect, currentEra);
+    if (currentFaction != undefined) {
+        factionSelect.value = currentFaction;
+    }
+    populateEraOptions(eraSelect, currentFaction);
+    if (currentEra != undefined) {
+        eraSelect.value = currentEra;
+    }
+
     eraSelect.addEventListener("change", () => {
         if (!updating) {
             const selectedEra = eraSelect.value;
