@@ -63,7 +63,8 @@ function initializeInterface(force) {
         { icon: "markdown_copy", tooltip: "Copy as Markdown", action: (e) => copyForceAsMarkdown(e.button, force) },
         // OBSOLETE { icon: "save", tooltip: "Save Force", action: (e) => saveForce(e.button, force) },
         { icon: "download", tooltip: "Download Force", action: (e) => downloadForce(e.button, force) },
-        { icon: "upload", tooltip: "Load Force from File", action: (e) => uploadForce(e.button) }
+        { icon: "upload", tooltip: "Load Force from File", action: (e) => uploadForce(e.button) },
+        { icon: "restart_alt", tooltip: "Clear Force", action: () => showClearForceConfirmation(detailsPane, force) }
     ];
     const forceToolbar = createToolbar(forceCommands);
     appContainer.appendChild(forceToolbar);
@@ -994,6 +995,49 @@ function showAddSupportAsset(container, force) {
     });
 
     showAvailableAssets("");
+}
+
+function showClearForceConfirmation(container, force) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    header.innerText = "Clear Force";
+    container.appendChild(header);
+
+    const description = document.createElement("p");
+    description.innerText = `This will remove all units and support from the force, ${force.name}, and reset all of its properties to the default. This cannot be undone.`;
+    container.appendChild(description);
+
+    const description2 = document.createElement("p");
+    description2.innerText = "If you want to save the force first, use the Download Force button in the toolbar to save the data file to your device."
+    container.appendChild(description2);
+
+    const buttonContainer = document.createElement("div");
+    buttonContainer.style.display = "flex";
+    buttonContainer.style.gap = "0.5rem";
+    
+    const deleteButton = document.createElement("button");
+    deleteButton.innerText = "Clear";
+    deleteButton.style.flex = "1";
+    buttonContainer.appendChild(deleteButton);
+
+    deleteButton.addEventListener("click", () => {
+        const newForce = createDefaultForce();
+        initializeInterface(newForce);
+        saveForceToStorage("force-builder.current", newForce);
+    });
+
+    const cancelButton = document.createElement("button");
+    cancelButton.innerText = "Cancel";
+    cancelButton.classList.add("secondary");
+    cancelButton.style.flex = "1";
+    buttonContainer.appendChild(cancelButton);
+
+    cancelButton.addEventListener("click", () => {
+        showForceProperties(container, force);
+    });
+
+    container.appendChild(buttonContainer);
 }
 
 function showDeleteFormationConfirmation(container, force, formation) {
