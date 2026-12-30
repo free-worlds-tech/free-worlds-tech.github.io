@@ -1092,21 +1092,25 @@ function copyForceAsMarkdown(button, force) {
     force.forEachFormation(formation => {
         md += `### ${formation.name}\n`;
         formation.forEachUnit(unit => {
-            md += `- ${unit.name}\n`;
-            // TODO: skills, BV, ammo selections
+            md += `- ${unit.name} (Skill ${unit.gunnery}/${unit.piloting}) ${unit.adjustedBV.toLocaleString("en-us")} BV\n`;
+            // TODO: ammo selections
         })
     });
     if (force.supportCount > 0) {
         md += `### Battlefield Support\n`;
         force.forEachSupport(support => {
-            md += `- ${support.name}\n`;
-            // TODO: improved?, BSP
+            if (support.isAsset) {
+                md += `- ${support.name} (Skill ${support.skill}) ${support.adjustedBSP.toLocaleString("en-us")} BSP\n`;
+            } else {
+                md += `- ${support.name} ${support.adjustedBSP.toLocaleString("en-us")} BSP\n`;
+            }
         })
     }
-    md += `**Total BV:** ${force.battleValue.toLocaleString("en-us")}\n\n`;
+    md += `**Total:** ${force.battleValue.toLocaleString("en-us")} BV`;
     if (force.battlefieldSupportPoints > 0) {
-        md += `**Total BSP:** ${force.battlefieldSupportPoints.toLocaleString("en-us")}\n\n`;
+        md += ` & ${force.battlefieldSupportPoints.toLocaleString("en-us")} BSP`;
     }
+    md += "\n";
 
     navigator.clipboard.writeText(md);
 }
