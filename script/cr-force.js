@@ -648,6 +648,38 @@ class BattlefieldSupportElement extends DataClass {
         this.propertyChanged("skill", this.skill);
         this.propertyChanged("adjustedBSP", this.adjustedBSP);
     }
+
+    get mp() {
+        return this.#props.mp;
+    }
+
+    get tmm() {
+        return this.#props.tmm;
+    }
+
+    get range() {
+        return this.#props.range;
+    }
+
+    get check() {
+        return this.#props.check;
+    }
+
+    get threshold() {
+        return this.#props.threshold;
+    }
+
+    get tn() {
+        return this.#props.tn;
+    }
+
+    get dmg() {
+        return this.#props.dmg;
+    }
+
+    get dmgType() {
+        return this.#props.dmgType;
+    }
 }
 
 class HomingMissileTracker extends DataClass {

@@ -636,6 +636,65 @@ function showSupportProperties(container, support) {
     });
     container.appendChild(header);
 
+    const supportTypeValue = document.createElement("span");
+    supportTypeValue.innerText = support.supportType;
+    container.appendChild(createLabeledValue("Type", supportTypeValue));
+
+    if (support.isAsset) {
+        const mpValue = document.createElement("span");
+        mpValue.innerText = support.mp.toUpperCase();
+        container.appendChild(createLabeledValue("MP", mpValue));
+
+        const tmmValue = document.createElement("span");
+        tmmValue.innerText = `+${support.tmm}`;
+        container.appendChild(createLabeledValue("TMM", tmmValue));
+
+        const rangeValue = document.createElement("span");
+        rangeValue.innerText = support.range;
+        container.appendChild(createLabeledValue("Range", rangeValue));
+
+        const skillValue = document.createElement("span");
+        skillValue.innerText = `${support.baseSkill}` + (support.canBeImproved ? ` (${support.improvedSkill})` : "");
+        container.appendChild(createLabeledValue("Skill", skillValue));
+
+        const damageValue = document.createElement("span");
+        damageValue.innerText = support.dmg;
+        container.appendChild(createLabeledValue("Damage", damageValue));
+
+        const checkValue = document.createElement("span");
+        checkValue.innerText = `${support.check} (Threshold ${support.threshold})`;
+        container.appendChild(createLabeledValue("Destroy Check", checkValue));
+
+        const specialsValue = document.createElement("span");
+        specialsValue.innerText = support.specials.join(", ");
+        container.appendChild(createLabeledValue("Specials", specialsValue));
+
+        const baseBspValue = document.createElement("span");
+        baseBspValue.innerText = support.baseBSP;
+        container.appendChild(createLabeledValue("Base BSP", baseBspValue));
+
+        const adjustedBspValue = document.createElement("span");
+        bindElementText(adjustedBspValue, support, "adjustedBSP");
+        container.appendChild(createLabeledValue("Adjusted BSP", adjustedBspValue));
+
+    } else if (support.isStrike) {
+        const tnValue = document.createElement("span");
+        tnValue.innerText = support.tn ? support.tn : "-";
+        container.appendChild(createLabeledValue("Target Number", tnValue));
+
+        const damageValue = document.createElement("span");
+        damageValue.innerText = support.dmg ? support.dmg : "-";
+        container.appendChild(createLabeledValue("Damage Groups", damageValue));
+
+        const damageTypeValue = document.createElement("span");
+        damageTypeValue.innerText = support.dmgType ? support.dmgType : "-";
+        container.appendChild(createLabeledValue("Damage Type", damageTypeValue));
+
+        const bspValue = document.createElement("span");
+        bspValue.innerText = support.baseBSP;
+        container.appendChild(createLabeledValue("BSP", bspValue));
+    }
+
     const nicknameLabel = document.createElement("label");
     nicknameLabel.innerText = "Nickname";
     nicknameLabel.htmlFor = "nickname-input";
