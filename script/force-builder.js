@@ -328,7 +328,7 @@ function createFormationSummary(force, formation, detailsPane) {
     details.appendChild(table);
 
     formation.forEachUnit(unit => {
-        const unitRow = createUnitSummaryRow(formation, unit, detailsPane);
+        const unitRow = createUnitSummaryRow(force, formation, unit, detailsPane);
         table.appendChild(unitRow);
 
         formation.addPropertyObserver("units", e => {
@@ -340,7 +340,7 @@ function createFormationSummary(force, formation, detailsPane) {
 
     formation.addPropertyObserver("units", e => {
         if (e.add != undefined) {
-            const unitRow = createUnitSummaryRow(formation, e.add, detailsPane);
+            const unitRow = createUnitSummaryRow(force, formation, e.add, detailsPane);
             table.appendChild(unitRow);
 
             formation.addPropertyObserver("units", e2 => {
@@ -354,7 +354,7 @@ function createFormationSummary(force, formation, detailsPane) {
     return details;
 }
 
-function createUnitSummaryRow(formation, unit, detailsPane) {
+function createUnitSummaryRow(force, formation, unit, detailsPane) {
     const unitRow = document.createElement("div");
     unitRow.classList.add("content-and-tools");
 
@@ -382,6 +382,11 @@ function createUnitSummaryRow(formation, unit, detailsPane) {
     unitMinor.append("/");
     unitMinor.appendChild(secondarySkill);
     unitMinor.append(" • ");
+    const unitNetwork = document.createElement("span");
+    bindElementText(unitNetwork, unit, "connectedToNetwork", connected => {
+        return connected ? "C3 • " : "";
+    });
+    unitMinor.appendChild(unitNetwork);
     const unitBV = document.createElement("span");
     bindElementText(unitBV, unit, "adjustedBV", (value) => {
         return `${value.toLocaleString("en-us")} BV`;
@@ -392,8 +397,8 @@ function createUnitSummaryRow(formation, unit, detailsPane) {
     unitRow.appendChild(unitSummary);
 
     const unitCommands = [
-        { icon: "edit_note", tooltip: "Unit Properties", action: () => showUnitProperties(detailsPane, unit) },
-        { icon: "delete", tooltip: "Delete Unit", action: () => showDeleteUnitConfirmation(detailsPane, formation, unit) }
+        { icon: "edit_note", tooltip: "Unit Properties", action: () => showUnitProperties(detailsPane, force, unit) },
+        { icon: "delete", tooltip: "Delete Unit", action: () => showDeleteUnitConfirmation(detailsPane, force, formation, unit) }
     ];
     const unitToolbar = createToolbar(unitCommands);
     unitRow.appendChild(unitToolbar);
@@ -505,7 +510,7 @@ function showNewFormationProperties(button, container, force) {
     }, 1000);
 }
 
-function showUnitProperties(container, unit) {
+function showUnitProperties(container, force, unit) {
     container.innerHTML = "";
 
     const header = document.createElement("h3");
@@ -568,6 +573,29 @@ function showUnitProperties(container, unit) {
     const pilotingSelect = createSkillSelect(unit, "piloting");
     pilotingSelect.id = "piloting-select";
     container.appendChild(pilotingSelect);
+
+    if (unit.hasC3M || unit.hasC3S || unit.hasC3i) {
+        const networkValue = document.createElement("span");
+        if (unit.connectedToNetwork) {
+            networkValue.innerText = `${unit.networkName}${(unit.connectedToValidNetwork ? "" : " (Invalid Network Configuration)")}`;
+        } else {
+            networkValue.innerText = "Disconnected";
+        }
+        container.appendChild(createLabeledValue("C3 Network", networkValue));
+
+        const manageButton = document.createElement("button");
+        manageButton.classList.add("secondary");
+        manageButton.innerText = "Manage Network";
+        container.appendChild(manageButton);
+
+        manageButton.addEventListener("click", () => {
+            if (unit.connectedToNetwork) {
+                showNetworkProperties(container, force, unit.findCurrentNetwork());
+            } else {
+                showNetworks(container, force);
+            }
+        });
+    }
 
     if (unit.carriesAmmo) {
         const ammoHeader = document.createElement("h4");
@@ -758,33 +786,38 @@ function showNetworks(container, force) {
     header.innerText = "C3 Networks";
     container.appendChild(header);
 
+    const addNetworkContainer = document.createElement("div");
+    addNetworkContainer.classList.add("adaptive-button-set");
+
     const addC3LanceButton = document.createElement("button");
     addC3LanceButton.innerText = "Add Lance Network";
+    addC3LanceButton.classList.add("secondary");
     addC3LanceButton.disabled = true;
     addC3LanceButton.addEventListener("click", () => showNewNetworkProperties(container, force, "lance"));
-    container.appendChild(addC3LanceButton);
+    addNetworkContainer.appendChild(addC3LanceButton);
 
     const addC3CompanyButton = document.createElement("button");
     addC3CompanyButton.innerText = "Add Company Network";
+    addC3CompanyButton.classList.add("secondary");
     addC3CompanyButton.disabled = true;
     addC3CompanyButton.addEventListener("click", () => showNewNetworkProperties(container, force, "company"));
-    container.appendChild(addC3CompanyButton);
+    addNetworkContainer.appendChild(addC3CompanyButton);
 
     const addDualC3CompanyButton = document.createElement("button");
     addDualC3CompanyButton.innerText = "Add Dual C3M Company Network";
+    addDualC3CompanyButton.classList.add("secondary");
     addDualC3CompanyButton.disabled = true;
     addDualC3CompanyButton.addEventListener("click", () => showNewNetworkProperties(container, force, "company2"));
-    container.appendChild(addDualC3CompanyButton);
+    addNetworkContainer.appendChild(addDualC3CompanyButton);
 
     const addC3iButton = document.createElement("button");
     addC3iButton.innerText = "Add C3i Network";
+    addC3iButton.classList.add("secondary");
     addC3iButton.disabled = true;
     addC3iButton.addEventListener("click", () => showNewNetworkProperties(container, force, "improved"));
-    container.appendChild(addC3iButton);
+    addNetworkContainer.appendChild(addC3iButton);
 
-    const networksHeader = document.createElement("h4");
-    networksHeader.innerText = "Networks";
-    container.appendChild(networksHeader);
+    container.appendChild(addNetworkContainer);
 
     const networkTable = document.createElement("div");
     networkTable.classList.add("table");
@@ -1370,7 +1403,7 @@ function showDeleteFormationConfirmation(container, force, formation) {
     container.appendChild(buttonContainer);
 }
 
-function showDeleteUnitConfirmation(container, formation, unit) {
+function showDeleteUnitConfirmation(container, force, formation, unit) {
     container.innerHTML = "";
 
     const header = document.createElement("h3");
@@ -1403,7 +1436,7 @@ function showDeleteUnitConfirmation(container, formation, unit) {
     buttonContainer.appendChild(cancelButton);
 
     cancelButton.addEventListener("click", () => {
-        showUnitProperties(container, unit);
+        showUnitProperties(container, force, unit);
     });
 
     container.appendChild(buttonContainer);

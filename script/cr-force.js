@@ -410,8 +410,8 @@ class Unit extends DataClass {
         if (this.hasC3S || this.hasC3M || this.hasC3i) {
             this.#networkTracker = networkTrackerFactory.getTrackerForUnit(this);
             this.#networkTracker.addPropertyObserver("*", () => {
-                // TODO: Fire other changed events as needed...
                 this.propertyChanged("adjustedBV", this.adjustedBV);
+                this.propertyChanged("connectedToNetwork", this.connectedToNetwork);
             });
         }
     }
@@ -583,6 +583,22 @@ class Unit extends DataClass {
 
     get hasDoubleC3M() {
         return this.#specialCount("c3m") >= 2;
+    }
+
+    get connectedToNetwork() {
+        return this.#networkTracker.connectedCount > 0;
+    }
+
+    get networkName() {
+        return this.#networkTracker.networkName;
+    }
+
+    get connectedToValidNetwork() {
+        return this.#networkTracker.networkIsValid;
+    }
+
+    findCurrentNetwork() {
+        return this.#networkTracker.findCurrentNetwork();
     }
 }
 
@@ -872,6 +888,10 @@ class NetworkConnectionTracker extends DataClass {
 
     get connectedCount() {
         return this.#connectedCount(this.#findNetwork());
+    }
+
+    findCurrentNetwork() {
+        return this.#findNetwork();
     }
 
     #networkName(net) {
