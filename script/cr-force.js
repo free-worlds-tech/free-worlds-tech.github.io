@@ -469,7 +469,9 @@ class Unit extends DataClass {
 
     cleanup() {
         super.cleanup();
-        this.#networkTracker.cleanup();
+        if (this.#networkTracker) {
+            this.#networkTracker.cleanup();
+        }
         this.#ammoBins.forEach(a => a.cleanup());
     }
 
