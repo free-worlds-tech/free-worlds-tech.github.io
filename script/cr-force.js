@@ -8,13 +8,6 @@ class DataClass {
         this.#listeners[propertyName].push(observer);
     }
 
-    removePropertyObserver(propertyName, observer) {
-        if (this.#listeners[propertyName]) {
-            const i = this.#listeners[propertyName].indexOf(observer);
-            this.#listeners[propertyName].splice(i, 1);
-        }
-    }
-
     propertyChanged(propertyName, update) {
         if (this.#listeners[propertyName]) {
             this.#listeners[propertyName].forEach((observer) => {
@@ -26,6 +19,10 @@ class DataClass {
                 observer(this);
             });
         }
+    }
+
+    cleanup() {
+        this.#listeners = {};
     }
 }
 
@@ -125,13 +122,24 @@ class Force extends DataClass {
     #name = "BattleTech Force";
     #formations = [];
     #support = [];
+    #networks = [];
     #era = "any";
     #faction = "any";
     #homingMissileTracker;
+    #netTrackerFactory;
 
     constructor() {
         super();
         this.#homingMissileTracker = new HomingMissileTracker(this);
+        this.#netTrackerFactory = new NetworkTrackerFactory(this);
+    }
+
+    cleanup() {
+        super.cleanup();
+        this.#formations.forEach(f => f.cleanup());
+        this.#support.forEach(s => s.cleanup());
+        this.#networks.forEach(n => n.cleanup());
+        this.#homingMissileTracker.cleanup();
     }
 
     get name() {
@@ -169,6 +177,10 @@ class Force extends DataClass {
 
     get homingMissileTracker() {
         return this.#homingMissileTracker;
+    }
+
+    get networkTrackerFactory() {
+        return this.#netTrackerFactory;
     }
 
     addFormation(formation) {
@@ -229,6 +241,29 @@ class Force extends DataClass {
         });
     }
 
+    addNetwork(network) {
+        this.#networks.push(network);
+
+        this.propertyChanged("networks", { add: network });
+        this.propertyChanged("battleValue", this.battleValue);
+
+        network.addPropertyObserver("*", () => this.propertyChanged("*", this));
+    }
+
+    removeNetwork(network) {
+        const i = this.#networks.indexOf(network);
+        this.#networks.splice(i, 1);
+
+        this.propertyChanged("networks", { remove: network });
+        this.propertyChanged("battleValue", this.battleValue);
+    }
+
+    forEachNetwork(action) {
+        this.#networks.forEach(network => {
+            action(network);
+        });
+    }
+
     get battleValue() {
         let bv = 0;
         this.#formations.forEach((formation) => {
@@ -275,6 +310,11 @@ class Formation extends DataClass {
         super();
         this.#name = name;
         this.#units = [];
+    }
+
+    cleanup() {
+        super.cleanup();
+        this.#units.forEach(u => u.cleanup());
     }
 
     get name() {
@@ -337,8 +377,9 @@ class Unit extends DataClass {
     #props;
     #ammoBins = [];
     #homingMissileTracker;
+    #networkTracker;
 
-    constructor(props, homingMissileTracker) {
+    constructor(props, homingMissileTracker, networkTrackerFactory) {
         super();
         this.#name = props.name;
         this.#nickname = "";
@@ -365,6 +406,20 @@ class Unit extends DataClass {
                 this.propertyChanged("adjustedBV", this.adjustedBV);
             });
         }
+
+        if (this.hasC3S || this.hasC3M || this.hasC3i) {
+            this.#networkTracker = networkTrackerFactory.getTrackerForUnit(this);
+            this.#networkTracker.addPropertyObserver("*", () => {
+                // TODO: Fire other changed events as needed...
+                this.propertyChanged("adjustedBV", this.adjustedBV);
+            });
+        }
+    }
+
+    cleanup() {
+        super.cleanup();
+        this.#networkTracker.cleanup();
+        this.#ammoBins.forEach(a => a.cleanup());
     }
 
     get name() {
@@ -396,14 +451,30 @@ class Unit extends DataClass {
     get adjustedBV() {
         let bv = this.#baseBV;
 
+        // TAG and Arrow IV Homing Missiles
         const tagCount = this.#specialCount("tag");
         const homingArrowLauncherCount = this.#homingMissileTracker.homingLauncherCount;
         bv += 50 * tagCount * homingArrowLauncherCount;
 
+        // C3 Networks
+        const networkUnits = this.#networkTracker && this.#networkTracker.networkIsValid ? this.#networkTracker.connectedCount : 0;
+        let networkMultiplier = 1;
+        if (networkUnits >= 2 && networkUnits < 8) {
+            networkMultiplier += networkUnits * 0.05;
+        } else if (networkUnits >= 8) {
+            networkMultiplier += 0.40;
+        }
+        if (networkUnits >= 2 && this.hasSpecial("boostedc3")){
+            networkMultiplier += 0.05;
+        }
+
+        // Skills
         const g = this.getSkill("gunnery");
         const p = this.getSkill("piloting");
-        const multiplier = getSkillMultiplier(g, p);
-        return Math.round(bv * multiplier);
+        const skillMultiplier = getSkillMultiplier(g, p);
+
+        // Adjusted BV
+        return Math.round(bv * networkMultiplier * skillMultiplier);
     }
 
     get tonnage() {
@@ -496,6 +567,22 @@ class Unit extends DataClass {
             }
         });
         return rv;
+    }
+
+    get hasC3i() {
+        return this.#specialCount("c3i") >= 1;
+    }
+
+    get hasC3S() {
+        return this.#specialCount("c3s") >= 1;
+    }
+
+    get hasC3M() {
+        return this.#specialCount("c3m") >= 1;
+    }
+
+    get hasDoubleC3M() {
+        return this.#specialCount("c3m") >= 2;
     }
 }
 
@@ -720,5 +807,309 @@ class HomingMissileTracker extends DataClass {
             });
         });
         return count;
+    }
+}
+
+class NetworkTrackerFactory {
+    #force;
+
+    constructor(force) {
+        this.#force = force;
+    }
+
+    getTrackerForUnit(unit) {
+        return new NetworkConnectionTracker(this.#force, unit);
+    }
+}
+
+class NetworkConnectionTracker extends DataClass {
+    #unit;
+    #force;
+
+    #cachedNetworkName;
+    #cachedNetworkType;
+    #cachedValidity;
+    #cachedConnectedCount;
+
+    constructor(force, unit) {
+        super();
+        this.#unit = unit;
+        this.#force = force;
+
+        this.#cachedNetworkName = this.networkName;
+        this.#cachedNetworkType = this.networkType;
+        this.#cachedValidity = this.networkIsValid;
+        this.#cachedConnectedCount = this.connectedCount;
+
+        this.#force.addPropertyObserver("networks", (e) => {
+            this.#fireChangeNotificationsIfNeeded();
+            if (e.add) {
+                e.add.addPropertyObserver("*", () => {
+                    this.#fireChangeNotificationsIfNeeded();
+                });
+            }
+        });
+
+        this.#force.forEachNetwork(n => {
+            n.addPropertyObserver("*", () => {
+                this.#fireChangeNotificationsIfNeeded();
+            });
+        });
+    }
+
+    get networkName() {
+        return this.#networkName(this.#findNetwork());
+    }
+
+    get networkType(){
+        return this.#networkType(this.#findNetwork());
+        
+    }
+
+    get networkIsValid() {
+        return this.#networkIsValid(this.#findNetwork());
+    }
+
+    get connectedCount() {
+        return this.#connectedCount(this.#findNetwork());
+    }
+
+    #networkName(net) {
+        if (net != undefined) {
+            return net.name;
+        } else {
+            return undefined;
+        }
+    }
+
+    #networkType(net) {
+        if (net != undefined) {
+            return net.networkType;
+        } else {
+            return undefined;
+        }
+    }
+
+    #networkIsValid(net) {
+        if (net != undefined) {
+            return net.isValid;
+        } else {
+            return false;
+        }
+    }
+
+    #connectedCount(net) {
+        if (net != undefined) {
+            return net.linkedUnitCount;
+        } else {
+            return 0;
+        }
+    }
+
+    #fireChangeNotificationsIfNeeded() {
+        const currentNet = this.#findNetwork();
+        const currentName = this.#networkName(currentNet);
+        const currentType = this.#networkType(currentNet);
+        const currentValidity = this.#networkIsValid(currentNet);
+        const currentConnectedCount = this.#connectedCount(currentNet);
+
+        if (currentName != this.#cachedNetworkName) {
+            this.#cachedNetworkName = currentName;
+            this.propertyChanged("networkName", currentName);
+        }
+
+        if (currentType != this.#cachedNetworkType) {
+            this.#cachedNetworkType = currentType;
+            this.propertyChanged("networkType", currentType);
+        }
+
+        if (currentValidity != this.#cachedValidity) {
+            this.#cachedValidity = currentValidity;
+            this.propertyChanged("networkIsValid", currentValidity);
+        }
+
+        if (currentConnectedCount != this.#cachedConnectedCount) {
+            this.#cachedConnectedCount = currentConnectedCount;
+            this.propertyChanged("connectedCount", currentConnectedCount);
+        }
+    }
+
+    #findNetwork() {
+        let rv = undefined;
+        this.#force.forEachNetwork(net => {
+            if (net.containsUnit(this.#unit)) {
+                rv = net;
+            }
+        });
+        return rv;
+    }
+}
+
+class Network extends DataClass {
+    #networkType;
+    #nickname;
+    #units;
+
+    constructor(networkType) {
+        super();
+        this.#networkType = networkType;
+        this.#nickname = "";
+        this.#units = [];
+        let slots = [];
+
+        const n = (req, lvl) => { return {requirement: req, level: lvl}};
+
+        if (networkType == "lance") { 
+            slots = [n("M",0), n("S",1), n("S",1), n("S",1)];
+        } else if (networkType == "company") {
+            slots = [n("M",0), n("M",1), n("S",2), n("S",2), n("M",1), n("S",2), n("S",2), n("S",2), n("M",1), n("S",2), n("S",2), n("S",2)];
+        } else if (networkType == "company2") {
+            slots = [n("MM",0), n("S",2), n("S",2), n("S",2), n("M",1), n("S",2), n("S",2), n("S",2), n("M",1), n("S",2), n("S",2), n("S",2)];
+        } else if (networkType == "improved") {
+            slots = [n("I",0), n("I",0), n("I",0), n("I",0), n("I",0), n("I",0)];
+        }
+        this.#units = [];
+        slots.forEach(slot => {
+            this.#units.push({
+                requirement: slot.requirement,
+                level: slot.level,
+                unit: undefined
+            });
+        });
+    }
+
+    get networkType() {
+        return this.#networkType;
+    }
+
+    get baseName() {
+        switch (this.#networkType) {
+            case "lance": return "C3 Lance";
+            case "company": return "C3 Company";
+            case "company2": return "C3 Company (Dual-Master)";
+            case "improved": return "Improved C3";
+        }
+    }
+
+    get name() {
+        if (this.#nickname.length > 0) {
+            return `"${this.#nickname}" ${this.baseName}`;
+        }
+        return this.baseName;
+    }
+
+    get nickname() {
+        return this.#nickname;
+    }
+
+    set nickname(value) {
+        this.#nickname = value;
+
+        this.propertyChanged("nickname", value);
+        this.propertyChanged("name", this.name);
+    }
+
+    get linkedUnitCount() {
+        let count = 0;
+        this.#units.forEach(u => {
+            if (u.unit != undefined) {
+                count += 1;
+            }
+        });
+        return count;
+    }
+
+    setNode(slot, unit) {
+        if (slot < 0 || slot > this.#units.length) {
+            throw "invalid slot number";
+        }
+        if (unit != undefined && !this.unitSatisfiesRequirement(unit, this.#units[slot].requirement)) {
+            throw "unit does not satisfy network requirement";
+        }
+
+        const wasValid = this.isValid;
+
+        const existing = this.#units[slot].unit;
+        this.#units[slot].unit = unit;
+
+        if (unit != existing) {
+            if (existing != undefined) {
+                this.propertyChanged("links", { remove: existing });
+            }
+            if (unit != undefined) {
+                this.propertyChanged("links", { add: unit });
+            }
+            this.propertyChanged("linkedUnitCount", this.linkedUnitCount);
+        }
+
+        const nowValid = this.isValid;
+        if (wasValid != nowValid) {
+            this.propertyChanged("isValid", nowValid);
+        }
+    }
+
+    getNode(slot) {
+        if (slot < 0 || slot > this.#units.length) {
+            throw "invalid slot number";
+        }
+        return this.#units[slot].unit;
+    }
+
+    get slots() {
+        const rv = [];
+        this.#units.forEach(slot => {
+            rv.push({
+                requirement: slot.requirement,
+                level: slot.level
+            });
+        });
+        return rv;
+    }
+
+    get isValid() {
+        switch (this.#networkType) {
+            case "improved": return this.linkedUnitCount >= 2;
+            case "lance": return this.#units[0].unit != undefined && this.linkedUnitCount >= 2;
+            case "company": 
+            case "company2": {
+                if (this.linkedUnitCount >= 2) {
+                    for (let i = 1; i < this.#units.length; i++) {
+                        if (this.#units[i].unit != undefined) {
+                            const parentLevel = this.#units[i].level - 1;
+                            for (let j = i - 1; j >= 0; j--) {
+                                if (this.#units[j].level == parentLevel) {
+                                    if (this.#units[j].unit == undefined) {
+                                        return false;
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    return true;
+                }
+            }
+            
+            default: return false;
+        }
+    }
+
+    unitSatisfiesRequirement(unit, requirement) {
+        switch (requirement) {
+            case "S": return unit.hasC3S;
+            case "M": return unit.hasC3M;
+            case "MM": return unit.hasDoubleC3M;
+            case "I": return unit.hasC3i;
+        }
+    }
+
+    containsUnit(unit) {
+        let rv = false;
+        this.#units.forEach(node => {
+            if (node.unit == unit) {
+                rv = true;
+            }
+        });
+        return rv;
     }
 }

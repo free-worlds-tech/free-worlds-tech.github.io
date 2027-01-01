@@ -59,6 +59,7 @@ function initializeInterface(force) {
     const forceCommands = [
         { icon: "edit_note", tooltip: "Force Properties", action: () => showForceProperties(detailsPane, force) },
         { icon: "docs_add_on", tooltip: "Add Formation", action: (e) => showNewFormationProperties(e.button, detailsPane, force) },
+        { icon: "share", tooltip: "Manage C3 Networks", action: () => showNetworks(detailsPane, force) },
         // TODO { icon: "print", tooltip: "Print Force", disabled: true, action: () => {} },
         { icon: "markdown_copy", tooltip: "Copy as Markdown", action: (e) => copyForceAsMarkdown(e.button, force) },
         // OBSOLETE { icon: "save", tooltip: "Save Force", action: (e) => saveForce(e.button, force) },
@@ -750,6 +751,235 @@ function showSupportProperties(container, support) {
     }
 }
 
+function showNetworks(container, force) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    header.innerText = "C3 Networks";
+    container.appendChild(header);
+
+    const addC3LanceButton = document.createElement("button");
+    addC3LanceButton.innerText = "Add Lance Network";
+    addC3LanceButton.disabled = true;
+    addC3LanceButton.addEventListener("click", () => showNewNetworkProperties(container, force, "lance"));
+    container.appendChild(addC3LanceButton);
+
+    const addC3CompanyButton = document.createElement("button");
+    addC3CompanyButton.innerText = "Add Company Network";
+    addC3CompanyButton.disabled = true;
+    addC3CompanyButton.addEventListener("click", () => showNewNetworkProperties(container, force, "company"));
+    container.appendChild(addC3CompanyButton);
+
+    const addDualC3CompanyButton = document.createElement("button");
+    addDualC3CompanyButton.innerText = "Add Dual C3M Company Network";
+    addDualC3CompanyButton.disabled = true;
+    addDualC3CompanyButton.addEventListener("click", () => showNewNetworkProperties(container, force, "company2"));
+    container.appendChild(addDualC3CompanyButton);
+
+    const addC3iButton = document.createElement("button");
+    addC3iButton.innerText = "Add C3i Network";
+    addC3iButton.disabled = true;
+    addC3iButton.addEventListener("click", () => showNewNetworkProperties(container, force, "improved"));
+    container.appendChild(addC3iButton);
+
+    const networksHeader = document.createElement("h4");
+    networksHeader.innerText = "Networks";
+    container.appendChild(networksHeader);
+
+    const networkTable = document.createElement("div");
+    networkTable.classList.add("table");
+
+    force.forEachNetwork(network => {
+        const networkRow = document.createElement("div");
+        networkRow.classList.add("content-and-tools");
+        networkRow.style.paddingRight = "0.5rem";
+        networkRow.style.paddingLeft = "0.5rem";
+        
+        const networkSummary = document.createElement("div");
+
+        const networkName = document.createElement("div");
+        networkName.innerText = network.name;
+        networkSummary.appendChild(networkName);
+
+        const networkInfo = document.createElement("div");
+        networkInfo.classList.add("minor");
+        networkInfo.innerText = `${network.linkedUnitCount} units • ${(network.isValid ? "Connected" : "Improper Configuration!")}`;
+        networkSummary.appendChild(networkInfo);
+
+        networkRow.appendChild(networkSummary);
+
+        const networkCommands = [
+            { icon: "edit_note", tooltip: "Network Properties", action: () => showNetworkProperties(container, force, network) },
+            { icon: "delete", tooltip: "Delete Network", action: () => showDeleteNetworkConfirmation(container, force, network) }
+        ];
+        const networkToolbar = createToolbar(networkCommands);
+        networkRow.appendChild(networkToolbar);
+
+        networkTable.appendChild(networkRow);
+    });
+    container.appendChild(networkTable);
+
+    force.forEachFormation(formation => {
+        formation.forEachUnit(unit => {
+            const hasC3i = unit.hasC3i;
+            const hasC3M = unit.hasC3M;
+            const hasDoubleC3M = unit.hasDoubleC3M;
+
+            // TODO: Don't enable buttons if eligible units are
+            // already in a network...
+
+            if (hasC3i) {
+                addC3iButton.disabled = false;
+            } else if (hasDoubleC3M) {
+                addC3LanceButton.disabled = false;
+                addC3CompanyButton.disabled = false;
+                addDualC3CompanyButton.disabled = false;
+            } else if (hasC3M) {
+                addC3LanceButton.disabled = false;
+                addC3CompanyButton.disabled = false;
+            }
+        });
+    });
+}
+
+function showNewNetworkProperties(container, force, networkType) {
+    const newNetwork = new Network(networkType);
+    force.addNetwork(newNetwork);
+    showNetworkProperties(container, force, newNetwork);
+}
+
+function showNetworkProperties(container, force, network) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    bindElementText(header, network, "name", name => {
+        return `${name} Network Properties`;
+    });
+    container.appendChild(header);
+
+    const networkTypeValue = document.createElement("span");
+    networkTypeValue.innerText = network.baseName;
+    container.appendChild(createLabeledValue("Type", networkTypeValue));
+
+    const activeNodesValue = document.createElement("span");
+    bindElementText(activeNodesValue, network, "linkedUnitCount", count => {
+        if (count == 1) {
+            return "1 unit";
+        }
+        return `${count} units`;
+    });
+    container.appendChild(createLabeledValue("Active Nodes", activeNodesValue));
+
+    const isValidValue = document.createElement("span");
+    bindElementText(isValidValue, network, "isValid", valid => {
+        return valid ? "Connected" : "Improper Configuration!";
+    });
+    container.appendChild(createLabeledValue("Status", isValidValue));
+
+    const nicknameLabel = document.createElement("label");
+    nicknameLabel.innerText = "Nickname";
+    nicknameLabel.htmlFor = "nickname-input";
+    container.appendChild(nicknameLabel);
+
+    const nicknameInput = document.createElement("input");
+    nicknameInput.type = "text";
+    nicknameInput.id = "nickname-input";
+    bindPropertyToInput(nicknameInput, network, "nickname", "");
+    container.appendChild(nicknameInput);
+
+    const nodesHeader = document.createElement("h4");
+    nodesHeader.innerText = "Network Nodes";
+    container.appendChild(nodesHeader);
+
+    const slots = network.slots;
+    for (let i = 0; i < slots.length; i++) {
+        const nodeSelect = createNetworkNodeSelect(i, slots[i].requirement, slots[i].level, force, network);
+        container.appendChild(nodeSelect);
+    }
+}
+
+function createNetworkNodeSelect(index, requirement, level, force, network) {
+    const selectContainer = document.createElement("div");
+    selectContainer.classList.add("form");
+    selectContainer.style.paddingLeft = `${level}rem`;
+
+    const selectLabel = document.createElement("label");
+    switch (requirement) {
+        case "I": selectLabel.innerText = "C3i Node"; break;
+        case "S": selectLabel.innerText = "C3S Node"; break;
+        case "M": selectLabel.innerText = "C3M Node"; break;
+        case "MM": selectLabel.innerText = "Dual C3M Node"; break;
+        default: selectLabel.innerText = "Node"; break;
+    }
+    selectContainer.appendChild(selectLabel);
+
+    const select = document.createElement("select");
+    selectContainer.appendChild(select);
+
+    const unitMapping = [];
+    const potentialUnits = [];
+    force.forEachFormation(formation => {
+        formation.forEachUnit(unit => {
+            if (network.unitSatisfiesRequirement(unit, requirement)) {
+                let inOtherNetwork = false;
+                force.forEachNetwork(net => {
+                    if (net != network && net.containsUnit(unit)) {
+                        inOtherNetwork = true;
+                    }
+                });
+                if (!inOtherNetwork) {
+                    potentialUnits.push(unit);
+                }
+            }
+        });
+    });
+
+    function updateUnitOptions() {
+        const currentAssignedUnit = network.getNode(index);
+        select.innerHTML = "";
+        unitMapping.length = 0;
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "empty";
+        defaultOption.innerText = "Unassigned";
+        select.appendChild(defaultOption);
+
+        potentialUnits.forEach(potential => {
+            if (!network.containsUnit(potential) || currentAssignedUnit == potential) {
+                unitMapping.push(potential);
+            }
+        });
+
+        for (let i = 0; i < unitMapping.length; i++) {
+            const unitOption = document.createElement("option");
+            unitOption.value = `${i}`;
+            unitOption.innerText = unitMapping[i].name;
+            if (currentAssignedUnit == unitMapping[i]) {
+                unitOption.selected = true;
+            }
+            select.appendChild(unitOption);
+        }
+    }
+
+    updateUnitOptions();
+
+    select.addEventListener("change", () => {
+        const newSelection = select.value;
+        if (newSelection == "empty") {
+            network.setNode(index, undefined);
+        } else {
+            const selectedUnit = unitMapping[Number.parseInt(newSelection)];
+            network.setNode(index, selectedUnit);
+        }
+    });
+
+    network.addPropertyObserver("links", () => {
+        updateUnitOptions();
+    });
+
+    return selectContainer;
+}
+
 function showAddUnitToFormation(container, force, formation) {
     container.innerHTML = "";
 
@@ -883,7 +1113,7 @@ function showAddUnitToFormation(container, force, formation) {
                                 window.open(unitUrl, "_blank");
                             }},
                             { icon: "add", tooltip: matchingUnit.core ? "Add Unit" : "Non-Core Unit", disabled: !matchingUnit.core, action: (e) => {
-                                const newUnit = new Unit(matchingUnit, force.homingMissileTracker);
+                                const newUnit = new Unit(matchingUnit, force.homingMissileTracker, force.networkTrackerFactory);
                                 formation.addUnit(newUnit);
                                 showToolbarButtonSuccess(e.button, "add");
                             }}
@@ -1082,6 +1312,7 @@ function showClearForceConfirmation(container, force) {
     buttonContainer.appendChild(deleteButton);
 
     deleteButton.addEventListener("click", () => {
+        force.cleanup();
         const newForce = createDefaultForce();
         initializeInterface(newForce);
         saveForceToStorage("force-builder.current", newForce);
@@ -1122,6 +1353,7 @@ function showDeleteFormationConfirmation(container, force, formation) {
 
     deleteButton.addEventListener("click", () => {
         force.removeFormation(formation);
+        formation.cleanup();
         showForceProperties(container, force);
     });
 
@@ -1160,6 +1392,7 @@ function showDeleteUnitConfirmation(container, formation, unit) {
 
     deleteButton.addEventListener("click", () => {
         formation.removeUnit(unit);
+        unit.cleanup();
         showFormationProperties(container, formation);
     });
 
@@ -1198,6 +1431,7 @@ function showDeleteSupportConfirmation(container, force, support) {
 
     deleteButton.addEventListener("click", () => {
         force.removeSupport(support);
+        support.cleanup();
         showForceProperties(container, force);
     });
 
@@ -1209,6 +1443,45 @@ function showDeleteSupportConfirmation(container, force, support) {
 
     cancelButton.addEventListener("click", () => {
         showSupportProperties(container, support);
+    });
+
+    container.appendChild(buttonContainer);
+}
+
+function showDeleteNetworkConfirmation(container, force, network) {
+    container.innerHTML = "";
+
+    const header = document.createElement("h3");
+    header.innerText = `Delete ${network.name}`;
+    container.appendChild(header);
+
+    const description = document.createElement("p");
+    description.innerText = `This will remove the network, ${network.name}, from the force. This cannot be undone.`;
+    container.appendChild(description);
+
+    const buttonContainer = document.createElement("div");
+    buttonContainer.style.display = "flex";
+    buttonContainer.style.gap = "0.5rem";
+    
+    const deleteButton = document.createElement("button");
+    deleteButton.innerText = "Delete";
+    deleteButton.style.flex = "1";
+    buttonContainer.appendChild(deleteButton);
+
+    deleteButton.addEventListener("click", () => {
+        force.removeNetwork(network);
+        network.cleanup();
+        showNetworks(container, force);
+    });
+
+    const cancelButton = document.createElement("button");
+    cancelButton.innerText = "Cancel";
+    cancelButton.classList.add("secondary");
+    cancelButton.style.flex = "1";
+    buttonContainer.appendChild(cancelButton);
+
+    cancelButton.addEventListener("click", () => {
+        showNetworkProperties(container, force, network);
     });
 
     container.appendChild(buttonContainer);
@@ -1375,6 +1648,8 @@ function createSaveDataFromForce(force) {
         saveData.support.push(supportData);
     });
 
+    // TODO: Include network information
+
     return saveData;
 }
 
@@ -1440,7 +1715,7 @@ function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
 
         formationData.units.forEach(unitData => {
             const unitProps = knownUnitProps.find(x => x.id == unitData.mech);
-            const unit = new Unit(unitProps, force.homingMissileTracker);
+            const unit = new Unit(unitProps, force.homingMissileTracker, force.networkTrackerFactory);
             if (unitData.name) {
                 unit.nickname = unitData.name;
             }
@@ -1480,6 +1755,8 @@ function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
             force.addSupport(strike);
         }
     });
+
+    // TODO: Process saved network information
 
     return force;
 }
