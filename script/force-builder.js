@@ -854,22 +854,18 @@ function showNetworks(container, force) {
 
     force.forEachFormation(formation => {
         formation.forEachUnit(unit => {
-            const hasC3i = unit.hasC3i;
-            const hasC3M = unit.hasC3M;
-            const hasDoubleC3M = unit.hasDoubleC3M;
-
-            // TODO: Don't enable buttons if eligible units are
-            // already in a network...
-
-            if (hasC3i) {
-                addC3iButton.disabled = false;
-            } else if (hasDoubleC3M) {
-                addC3LanceButton.disabled = false;
-                addC3CompanyButton.disabled = false;
-                addDualC3CompanyButton.disabled = false;
-            } else if (hasC3M) {
-                addC3LanceButton.disabled = false;
-                addC3CompanyButton.disabled = false;
+            if (!unit.connectedToNetwork)
+            {
+                if (unit.hasC3i) {
+                    addC3iButton.disabled = false;
+                } else if (unit.hasDoubleC3M) {
+                    addC3LanceButton.disabled = false;
+                    addC3CompanyButton.disabled = false;
+                    addDualC3CompanyButton.disabled = false;
+                } else if (unit.hasC3M) {
+                    addC3LanceButton.disabled = false;
+                    addC3CompanyButton.disabled = false;
+                }
             }
         });
     });

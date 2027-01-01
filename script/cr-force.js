@@ -586,19 +586,35 @@ class Unit extends DataClass {
     }
 
     get connectedToNetwork() {
-        return this.#networkTracker.connectedCount > 0;
+        if (this.#networkTracker) {
+            return this.#networkTracker.connectedCount > 0;
+        } else {
+            return false;
+        }
     }
 
     get networkName() {
-        return this.#networkTracker.networkName;
+        if (this.#networkTracker) {
+            return this.#networkTracker.networkName;
+        } else {
+            return undefined;
+        }
     }
 
     get connectedToValidNetwork() {
-        return this.#networkTracker.networkIsValid;
+        if (this.#networkTracker) {
+            return this.#networkTracker.networkIsValid;
+        } else {
+            return false;
+        }
     }
 
     findCurrentNetwork() {
-        return this.#networkTracker.findCurrentNetwork();
+        if (this.#networkTracker) {
+            return this.#networkTracker.findCurrentNetwork();
+        } else {
+            return undefined;
+        }
     }
 }
 
