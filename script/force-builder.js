@@ -1640,6 +1640,7 @@ function createSaveDataFromForce(force) {
     saveData.faction = force.faction;
     saveData.formations = [];
     saveData.support = [];
+    saveData.networks = [];
 
     force.forEachFormation(formation => {
         const formationData = {};
@@ -1677,7 +1678,19 @@ function createSaveDataFromForce(force) {
         saveData.support.push(supportData);
     });
 
-    // TODO: Include network information
+    force.forEachNetwork(network => {
+        const networkData = {};
+        networkData.name = network.nickname;
+        networkData.config = network.networkType;
+        networkData.links = [];
+        const slots = network.slots;
+        for (let i = 0; i < slots.length; i++) {
+            const unitInSlot = network.getNode(i);
+            const unitId = unitInSlot ? force.calculateUnitId(unitInSlot) : "";
+            networkData.links.push(unitId);
+        }
+        saveData.networks.push(networkData);
+    });
 
     return saveData;
 }
@@ -1785,7 +1798,22 @@ function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
         }
     });
 
-    // TODO: Process saved network information
+    if (saveData.networks) {
+        saveData.networks.forEach(networkData => {
+            const network = new Network(networkData.config);
+            network.nickname = networkData.name;
+            if (networkData.links) {
+                for (let i = 0; i < networkData.links.length; i++) {
+                    const link = networkData.links[i];
+                    if (link && link.length > 0) {
+                        const unitForLink = force.getUnitById(link);
+                        network.setNode(i, unitForLink);
+                    }
+                }
+            }
+            force.addNetwork(network);
+        });
+    }
 
     return force;
 }

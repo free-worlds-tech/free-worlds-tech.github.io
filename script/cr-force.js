@@ -211,6 +211,57 @@ class Force extends DataClass {
         });
     }
 
+    // These ids are temporary and do not remain consistent when
+    // units are added or removed from the force. They should only
+    // be used for creating and loading from save data.
+    calculateUnitId(unit) {
+        let f = 0;
+        let u = 0;
+        let rv = undefined;
+
+        this.#formations.forEach(formation => {
+            u = 0;
+            formation.forEachUnit(unitInFormation => {
+                if (unitInFormation == unit) {
+                    rv = `${f}.${u}`;
+                }
+                u = u + 1;
+            });
+            f = f + 1;
+        });
+
+        return rv;
+    }
+
+    // These ids are temporary and do not remain consistent when
+    // units are added or removed from the force. They should only
+    // be used for creating and loading from save data.
+    getUnitById(id) {
+        let u = 0;
+        let rv = undefined;
+
+        const components = id.split(".");
+        if (components.length != 2) {
+            return undefined;
+        }
+        let idForce = Number.parseInt(components[0]);
+        let idUnit = Number.parseInt(components[1]);
+
+        if (idForce < 0 || idForce >= this.#formations.length) {
+            return undefined;
+        }
+
+        const formation = this.#formations[idForce];
+        formation.forEachUnit(unitInFormation => {
+            if (u == idUnit) {
+                rv = unitInFormation;
+            }
+            u = u + 1;
+        });
+
+        return rv;
+    }
+
     addSupport(supportElement) {
         this.#support.push(supportElement);
 
