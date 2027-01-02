@@ -1094,7 +1094,7 @@ function showAddUnitToFormation(container, force, formation) {
         }
         searchInProgress = true;
 
-        let searchUri = "https://fwti-unitsearch.azurewebsites.net/api/search?";
+        let searchUri = getSearchServiceUrl();
         searchUri += searchParams.toString();
 
         window
@@ -1724,7 +1724,7 @@ function loadForceFromSaveData(saveData, loadCompleted) {
     if (unitIds.length > 0) {
         let searchParams = new URLSearchParams();
         searchParams.append("ids", unitIds.join(","));
-        let getUri = "https://fwti-unitsearch.azurewebsites.net/api/get?";
+        let getUri = getGetServiceUrl();
         getUri += searchParams.toString();
 
         window
@@ -1828,6 +1828,24 @@ function createDefaultForce() {
     const formation1 = new Formation("Formation 1");
     force.addFormation(formation1);
     return force;
+}
+
+function getSearchServiceUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const localParam = urlParams.get("local");
+    if (localParam == "true") {
+        return "http://localhost:7071/api/search?";
+    }
+    return "https://fwti-unitsearch.azurewebsites.net/api/search?";
+}
+
+function getGetServiceUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const localParam = urlParams.get("local");
+    if (localParam == "true") {
+        return "http://localhost:7071/api/get?";
+    }
+    return "https://fwti-unitsearch.azurewebsites.net/api/get?";
 }
 
 (function () {
