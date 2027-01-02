@@ -296,9 +296,13 @@ class Force extends DataClass {
         this.#networks.push(network);
 
         this.propertyChanged("networks", { add: network });
+        this.propertyChanged("networkCount", this.networkCount);
+        this.propertyChanged("validNetworkCount", this.validNetworkCount);
         this.propertyChanged("battleValue", this.battleValue);
 
-        network.addPropertyObserver("*", () => this.propertyChanged("*", this));
+        network.addPropertyObserver("*", () => {
+            this.propertyChanged("validNetworkCount", this.validNetworkCount);
+        });
     }
 
     removeNetwork(network) {
@@ -307,12 +311,28 @@ class Force extends DataClass {
 
         this.propertyChanged("networks", { remove: network });
         this.propertyChanged("battleValue", this.battleValue);
+        this.propertyChanged("networkCount", this.networkCount);
+        this.propertyChanged("validNetworkCount", this.validNetworkCount);
     }
 
     forEachNetwork(action) {
         this.#networks.forEach(network => {
             action(network);
         });
+    }
+
+    get networkCount() {
+        return this.#networks.length;
+    }
+
+    get validNetworkCount() {
+        let count = 0;
+        this.#networks.forEach(net => {
+            if (net.isValid) {
+                count += 1;
+            }
+        });
+        return count;
     }
 
     get battleValue() {

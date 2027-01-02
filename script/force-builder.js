@@ -1559,7 +1559,7 @@ function copyForceAsMarkdown(button, force) {
         })
     });
     if (force.supportCount > 0) {
-        md += `### Battlefield Support\n`;
+        md += `## Battlefield Support\n`;
         force.forEachSupport(support => {
             if (support.isAsset) {
                 md += `- ${support.name} (Skill ${support.skill}) ${support.adjustedBSP.toLocaleString("en-us")} BSP\n`;
@@ -1567,6 +1567,28 @@ function copyForceAsMarkdown(button, force) {
                 md += `- ${support.name} ${support.adjustedBSP.toLocaleString("en-us")} BSP\n`;
             }
         })
+    }
+    if (force.validNetworkCount > 0) {
+        md += `## Networks\n`;
+        force.forEachNetwork(net => {
+            if (net.isValid) {
+                md += `- ${net.name}\n`;
+                const slots = net.slots;
+                for (let i = 0; i < slots.length; i++) {
+                    const node = net.getNode(i);
+                    if (node) {
+                        const slot = slots[i];
+                        let levelMarker = "";
+                        if (slot.level == 1) {
+                            levelMarker = "├ ";
+                        } else if (slot.level == 2) {
+                            levelMarker = "┊├ ";
+                        }
+                        md += `  - ${levelMarker}**${slot.requirement}:** ${node.name}\n`;
+                    }
+                }
+            }
+        });
     }
     md += `**Total:** ${force.battleValue.toLocaleString("en-us")} BV`;
     if (force.battlefieldSupportPoints > 0) {
@@ -1757,20 +1779,24 @@ function createForceFromSaveDataAndKnownProps(saveData, knownUnitProps) {
 
         formationData.units.forEach(unitData => {
             const unitProps = knownUnitProps.find(x => x.id == unitData.mech);
-            const unit = new Unit(unitProps, force.homingMissileTracker, force.networkTrackerFactory);
-            if (unitData.name) {
-                unit.nickname = unitData.name;
+            if (unitProps) {
+                const unit = new Unit(unitProps, force.homingMissileTracker, force.networkTrackerFactory);
+                if (unitData.name) {
+                    unit.nickname = unitData.name;
+                }
+                unit.gunnery = unitData.gunnery;
+                unit.piloting = unitData.piloting;
+
+                let i = 0;
+                unit.forEachAmmoBin(bin => {
+                    bin.ammoType = unitData.ammo[i].ammo;
+                    i++;
+                });
+
+                formation.addUnit(unit);
+            } else {
+                console.log(`Unable to load unit with id: ${unitData.mech}`);
             }
-            unit.gunnery = unitData.gunnery;
-            unit.piloting = unitData.piloting;
-
-            let i = 0;
-            unit.forEachAmmoBin(bin => {
-                bin.ammoType = unitData.ammo[i].ammo;
-                i++;
-            });
-
-            formation.addUnit(unit);
         });
 
         force.addFormation(formation);
